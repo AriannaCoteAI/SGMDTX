@@ -2,7 +2,7 @@
   "platform": "三謀 AI 小工具管理平台",
   "exclusive": "流星街專用",
   "author": "飛羽舞霜",
-  "updatedAt": "2026-11-29 11:25",
+  "updatedAt": "2026-11-29 14:13",
   "tools": [
     {
       "id": "gh-s7w4.html",
@@ -10,10 +10,10 @@
       "filename": "s7w4.html",
       "dbFilename": "data.js",
       "category": "陣容配將",
-      "version": "v1.2",
+      "version": "v1.3",
       "icon": "⚔️",
       "description": "請確認 index.html 與 data.js 放置於同一個資料夾內，然後重新整理頁面。",
-      "updatedAt": "2026-11-29 11:25"
+      "updatedAt": "2026-11-29 14:13"
     },
     {
       "id": "gh-s7.html",
