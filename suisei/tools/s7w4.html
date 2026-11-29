@@ -102,7 +102,7 @@
                 </span>
               </div>
               <p class="text-xs text-slate-400 mt-0.5">
-                陣容檢索・多隊共存衝突與熱門覆蓋分析・戰場三兵種反查・克制對照・數據統計
+                陣容檢索・共存衝突與覆蓋分析・我的卡池智能配將・三兵種反查・克制對照・數據統計
               </p>
             </div>
           </div>
@@ -115,6 +115,10 @@
             <button data-tab="coexist" class="tab-btn px-3.5 py-2 rounded-xl border border-slate-800 text-xs sm:text-sm font-medium text-slate-300 hover:text-gold-300 transition whitespace-nowrap flex items-center gap-1.5">
               ⚔️ 共存模擬器
               <span id="coexistBadge" class="px-1.5 py-0.2 rounded-full text-[11px] font-bold bg-gold-500/20 text-gold-300">0</span>
+            </button>
+            <button data-tab="roster" class="tab-btn px-3.5 py-2 rounded-xl border border-slate-800 text-xs sm:text-sm font-medium text-slate-300 hover:text-gold-300 transition whitespace-nowrap flex items-center gap-1.5">
+              🎒 我的卡池
+              <span id="rosterBadge" class="px-1.5 py-0.2 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300">0隊</span>
             </button>
             <button data-tab="troop" class="tab-btn px-3.5 py-2 rounded-xl border border-slate-800 text-xs sm:text-sm font-medium text-slate-300 hover:text-gold-300 transition whitespace-nowrap">
               🛡️ 兵種反查
@@ -276,6 +280,123 @@
             <div id="perTeamCoverageList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
           </div>
         </div>
+      </section>
+
+
+      <!-- ==================== TAB 2.5: MY ROSTER & AUTO COEXIST RECOMMENDER ==================== -->
+      <section id="tab-roster" class="hidden space-y-6">
+        <!-- Intro & Summary Bar -->
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-serif text-lg font-bold text-gold-300">🎒 我的卡池 &amp; 智能共存推薦</h2>
+              <p class="text-xs text-slate-400 mt-0.5">
+                勾選你帳號擁有的武將與戰法（自動記憶於本機），系統會自動計算可組隊伍，並透過組合演算法推薦「無武將衝突、自動避開戰法衝突」的最優／打擊面最廣共存方案。
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <div class="px-3 py-1.5 rounded-xl bg-ink-950 border border-slate-800 text-xs">
+                <span class="text-slate-400">可完整組建：</span>
+                <strong id="rosterFeasibleCount" class="text-emerald-300 text-sm">0</strong>
+                <span class="text-slate-500">/ <span id="rosterTotalTeams">33</span> 隊</span>
+              </div>
+              <button onclick="resetRosterAll(true)" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-xs font-medium text-emerald-200 transition">
+                ✓ 全部勾選
+              </button>
+              <button onclick="resetRosterAll(false)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/40 text-xs font-medium text-slate-300 hover:text-rose-200 transition">
+                ✕ 全部清空
+              </button>
+            </div>
+          </div>
+
+          <!-- Two-Column Checklist: Generals & Zhanfa -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2 border-t border-slate-800/80">
+            <!-- Generals Panel -->
+            <div class="lg:col-span-5 rounded-xl bg-ink-950/75 border border-slate-800 p-3.5 space-y-3 flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold text-gold-300">
+                  👤 武將池（<span id="ownedGenCount" class="text-slate-100">0</span> / <span id="totalGenCount">0</span>）
+                </div>
+                <div class="flex items-center gap-1.5 text-[11px]">
+                  <button onclick="batchRoster('gen', 'all')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition">全選</button>
+                  <button onclick="batchRoster('gen', 'none')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition">清空</button>
+                  <button onclick="batchRoster('gen', 'invert')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition">反選</button>
+                </div>
+              </div>
+              <input id="rosterGenSearch" type="text" placeholder="搜尋武將名（如：SP周瑜、司馬懿、左慈）..."
+                class="w-full px-3 py-1.5 rounded-lg bg-ink-900 border border-slate-700/80 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400" />
+              <div id="rosterGenGrid" class="flex flex-wrap gap-1.5 max-h-[260px] overflow-y-auto scrollbar-thin pr-1"></div>
+            </div>
+
+            <!-- Zhanfa Panel -->
+            <div class="lg:col-span-7 rounded-xl bg-ink-950/75 border border-slate-800 p-3.5 space-y-3 flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold text-sky-300">
+                  📖 戰法池（<span id="ownedZfCount" class="text-slate-100">0</span> / <span id="totalZfCount">0</span>）
+                </div>
+                <div class="flex items-center gap-1.5 text-[11px]">
+                  <button onclick="batchRoster('zf', 'all')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition">全選</button>
+                  <button onclick="batchRoster('zf', 'none')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition">清空</button>
+                  <button onclick="batchRoster('zf', 'invert')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition">反選</button>
+                </div>
+              </div>
+              <input id="rosterZfSearch" type="text" placeholder="搜尋戰法名（如：折衝禦侮、踐墨隨敵、勝敵益強）..."
+                class="w-full px-3 py-1.5 rounded-lg bg-ink-900 border border-slate-700/80 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400" />
+              <div id="rosterZfGrid" class="flex flex-wrap gap-1.5 max-h-[260px] overflow-y-auto scrollbar-thin pr-1"></div>
+            </div>
+          </div>
+
+          <!-- Collapsible Feasible / Almost Feasible Summary -->
+          <div class="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div id="rosterFeasiblePreview" class="text-slate-400 flex-1 min-w-[200px]"></div>
+            <button id="toggleAlmostBtn" onclick="toggleAlmostList()" class="px-2.5 py-1 rounded-lg bg-ink-950 hover:bg-slate-800 border border-slate-800 text-amber-300 transition">
+              💡 查看「只差 1 項」就能組的隊伍 (<span id="almostCount">0</span>)
+            </button>
+          </div>
+          <div id="almostListWrap" class="hidden rounded-xl p-3.5 bg-amber-950/20 border border-amber-500/30 space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Optimizer Control Panel -->
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <div class="md:col-span-3 space-y-1.5">
+              <label class="block text-xs font-semibold text-slate-300">目標共存隊數</label>
+              <select id="optTeamCount" class="w-full px-3 py-2.5 rounded-xl bg-ink-950 border border-slate-700/80 text-sm text-slate-100 focus:outline-none focus:border-gold-400">
+                <option value="2">2 隊共存</option>
+                <option value="3">3 隊共存</option>
+                <option value="4" selected>4 隊共存（推薦）</option>
+                <option value="5">5 隊共存</option>
+                <option value="6">6 隊共存</option>
+              </select>
+            </div>
+            <div class="md:col-span-4 space-y-1.5">
+              <label class="block text-xs font-semibold text-slate-300">推薦優先策略</label>
+              <select id="optObjective" class="w-full px-3 py-2.5 rounded-xl bg-ink-950 border border-slate-700/80 text-sm text-slate-100 focus:outline-none focus:border-gold-400">
+                <option value="balanced" selected>🎯 綜合最優（強度＋打擊面平衡）</option>
+                <option value="coverage">🌐 打擊面最廣優先（最大化 S7 熱門覆蓋）</option>
+                <option value="tier">👑 強度梯隊優先（最大化 T0.3/T0.5 強度）</option>
+              </select>
+            </div>
+            <div class="md:col-span-3 space-y-1.5">
+              <label class="block text-xs font-semibold text-slate-300">戰法共存規則（影子戰法）</label>
+              <select id="optMaxShadow" class="w-full px-3 py-2.5 rounded-xl bg-ink-950 border border-slate-700/80 text-sm text-slate-100 focus:outline-none focus:border-gold-400">
+                <option value="0" selected>🔒 0 影子（完全無衝突）</option>
+                <option value="1">✨ 允許 1 個影子戰法</option>
+                <option value="2">✨ 允許 2 個影子戰法</option>
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <button id="runOptimizerBtn" onclick="runRosterOptimizer()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-gold-500 to-amber-400 hover:from-gold-400 hover:to-amber-300 text-ink-950 font-bold text-sm shadow-lg shadow-amber-900/30 transition">
+                🚀 計算推薦
+              </button>
+            </div>
+          </div>
+
+          <div id="optStatusBar" class="text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/70"></div>
+        </div>
+
+        <!-- Recommendation Results -->
+        <div id="optResultsWrap" class="space-y-4"></div>
       </section>
 
       <!-- ==================== TAB 3: NEW FEATURE 2 - TROOP REVERSE LOOKUP ==================== -->
@@ -453,6 +574,53 @@
       const META_TARGETS = DB.metaTargets || [];
       const AUTHOR = (DB.meta && DB.meta.author) ? DB.meta.author : '飛羽舞霜@W4-03落星閣';
       const STORAGE_KEY = 's7_sanmou_coexist_ids_v2';
+      const ROSTER_STORAGE_KEY = 's7_sanmou_roster_v1';
+      const TIER_SCORE = { 'T0.3': 100, 'T0.5+': 92, 'T0.5': 88, 'T0.8+': 80, 'T0.8': 76, 'T1': 68 };
+
+      // Dynamically extract all unique generals & zhanfa with frequency counts
+      const ALL_GENERALS = (() => {
+        const map = {};
+        TEAMS.forEach(t => {
+          [t.wujiang1, t.wujiang2, t.wujiang3].forEach(raw => {
+            String(raw || '').split('/').map(s => s.trim()).filter(Boolean).forEach(g => {
+              map[g] = (map[g] || 0) + 1;
+            });
+          });
+        });
+        return Object.entries(map).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-Hant'));
+      })();
+
+      const ALL_ZHANFA = (() => {
+        const map = {};
+        TEAMS.forEach(t => {
+          const seen = new Set();
+          [t.zhanfa1, t.zhanfa2, t.zhanfa3].forEach(zf => {
+            String(zf || '').split('+').forEach(part => {
+              part.split('/').map(s => s.trim()).filter(Boolean).forEach(z => seen.add(z));
+            });
+          });
+          seen.forEach(z => map[z] = (map[z] || 0) + 1);
+        });
+        return Object.entries(map).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-Hant'));
+      })();
+
+      function loadRoster() {
+        const defaultGens = new Set(ALL_GENERALS.map(x => x[0]));
+        const defaultZfs = new Set(ALL_ZHANFA.map(x => x[0]));
+        try {
+          const raw = localStorage.getItem(ROSTER_STORAGE_KEY);
+          if (!raw) return { gens: defaultGens, zfs: defaultZfs };
+          const obj = JSON.parse(raw);
+          return {
+            gens: new Set(Array.isArray(obj.gens) ? obj.gens : [...defaultGens]),
+            zfs: new Set(Array.isArray(obj.zfs) ? obj.zfs : [...defaultZfs]),
+          };
+        } catch (e) {
+          return { gens: defaultGens, zfs: defaultZfs };
+        }
+      }
+
+      const initialRoster = loadRoster();
 
       // Set meta labels
       document.getElementById('siteTitle').textContent = (DB.meta && DB.meta.title) ? DB.meta.title : '《三國：謀定天下》S7（陳倉之圍）配將資料庫';
@@ -475,7 +643,21 @@
         troopMode: 'unordered', // 'unordered' | 'ordered'
         counterQuery: '赤壁',
         modalTeamId: null,
+        ownedGens: initialRoster.gens,
+        ownedZfs: initialRoster.zfs,
+        rosterGenSearch: '',
+        rosterZfSearch: '',
+        showAlmostList: false,
       };
+
+      function saveRoster() {
+        try {
+          localStorage.setItem(ROSTER_STORAGE_KEY, JSON.stringify({
+            gens: [...state.ownedGens],
+            zfs: [...state.ownedZfs],
+          }));
+        } catch (e) {}
+      }
 
       const TIER_ORDER = { 'T0.3': 1, 'T0.5+': 2, 'T0.5': 3, 'T0.8+': 4, 'T0.8': 5, 'T1': 6 };
 
@@ -661,6 +843,7 @@
             state.tier = btn.dataset.tier;
             updateTierPillUI();
             renderCatalog();
+      updateRosterBadgeAndSummary();
           });
         });
 
@@ -1148,6 +1331,510 @@
         }).join('');
       }
 
+
+      // ==================== TAB 2.5: MY ROSTER & AUTO COEXIST RECOMMENDER ====================
+      function evaluateTeamFeasibility(team) {
+        const genSlots = [team.wujiang1, team.wujiang2, team.wujiang3].map(raw =>
+          String(raw || '').split('/').map(s => s.trim()).filter(Boolean)
+        );
+        const zfSlots = [];
+        [team.zhanfa1, team.zhanfa2, team.zhanfa3].forEach((zf, gi) => {
+          String(zf || '').split('+').map(s => s.trim()).filter(Boolean).forEach(part => {
+            const opts = part.split('/').map(o => o.trim()).filter(Boolean);
+            if (opts.length) zfSlots.push({ gi, opts, raw: part });
+          });
+        });
+
+        const missingGens = [];
+        const ownedGenSlots = genSlots.map(opts => {
+          const avail = opts.filter(g => state.ownedGens.has(g));
+          if (!avail.length) missingGens.push(opts.join('/'));
+          return avail;
+        });
+
+        const missingZfs = [];
+        const ownedZfSlots = zfSlots.map(slot => {
+          const avail = slot.opts.filter(z => state.ownedZfs.has(z));
+          if (!avail.length) missingZfs.push(slot.opts.join('/'));
+          return { ...slot, avail };
+        });
+
+        const totalMissing = missingGens.length + missingZfs.length;
+        return {
+          team,
+          feasible: totalMissing === 0,
+          totalMissing,
+          missingGens,
+          missingZfs,
+          ownedGenSlots,
+          ownedZfSlots,
+        };
+      }
+
+      function updateRosterBadgeAndSummary() {
+        const evals = TEAMS.map(evaluateTeamFeasibility);
+        const feasible = evals.filter(e => e.feasible);
+        const almost = evals.filter(e => e.totalMissing === 1);
+
+        document.getElementById('rosterBadge').textContent = `${feasible.length}隊`;
+        document.getElementById('rosterFeasibleCount').textContent = feasible.length;
+        document.getElementById('rosterTotalTeams').textContent = TEAMS.length;
+        document.getElementById('ownedGenCount').textContent = state.ownedGens.size;
+        document.getElementById('totalGenCount').textContent = ALL_GENERALS.length;
+        document.getElementById('ownedZfCount').textContent = state.ownedZfs.size;
+        document.getElementById('totalZfCount').textContent = ALL_ZHANFA.length;
+        document.getElementById('almostCount').textContent = almost.length;
+
+        const prevEl = document.getElementById('rosterFeasiblePreview');
+        if (feasible.length === 0) {
+          prevEl.innerHTML = `<span class="text-rose-300">目前勾選的卡池尚無法完整組成任何一隊，請多勾選核心武將與戰法。</span>`;
+        } else {
+          const sampleNames = feasible.slice(0, 8).map(e => escapeHtml(e.team.name)).join('、');
+          prevEl.innerHTML = `可組陣容預覽：<span class="text-slate-200">${sampleNames}${feasible.length > 8 ? ` 等共 ${feasible.length} 隊` : ''}</span>`;
+        }
+
+        const almostWrap = document.getElementById('almostListWrap');
+        almostWrap.classList.toggle('hidden', !state.showAlmostList);
+        if (state.showAlmostList) {
+          if (!almost.length) {
+            almostWrap.innerHTML = `<div class="text-slate-400">目前沒有「只差 1 個武將或戰法」的隊伍。</div>`;
+          } else {
+            almostWrap.innerHTML = `
+              <div class="font-bold text-amber-300 mb-1">💡 以下 ${almost.length} 支隊伍只差 1 項即可完整組建：</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                ${almost.map(e => {
+                  const missText = e.missingGens.length ? `缺武將：${e.missingGens.join('、')}` : `缺戰法：${e.missingZfs.join('、')}`;
+                  return `
+                    <div class="rounded-lg px-2.5 py-2 bg-ink-950/80 border border-amber-500/25 flex items-center justify-between gap-2">
+                      <span class="font-semibold text-slate-200 truncate">${escapeHtml(e.team.name)}</span>
+                      <span class="text-[11px] text-amber-300 shrink-0">${escapeHtml(missText)}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `;
+          }
+        }
+        return feasible;
+      }
+
+      function renderRosterGrids() {
+        const gq = state.rosterGenSearch.trim().toLowerCase();
+        const genEl = document.getElementById('rosterGenGrid');
+        genEl.innerHTML = ALL_GENERALS
+          .filter(([g]) => !gq || g.toLowerCase().includes(gq))
+          .map(([g, cnt]) => {
+            const on = state.ownedGens.has(g);
+            return `
+              <button onclick="toggleOwnedItem('gen', '${escapeHtml(g)}')" class="px-2.5 py-1 rounded-lg text-xs border transition flex items-center gap-1 ${
+                on
+                  ? 'bg-gold-500/20 text-gold-200 border-gold-400/55 font-medium shadow-sm'
+                  : 'bg-ink-900/70 text-slate-500 border-slate-800 hover:border-slate-600 hover:text-slate-300'
+              }">
+                <span>${on ? '✓' : '＋'}</span>
+                <span>${escapeHtml(g)}</span>
+                <span class="text-[10px] opacity-65">(${cnt})</span>
+              </button>
+            `;
+          }).join('');
+
+        const zq = state.rosterZfSearch.trim().toLowerCase();
+        const zfEl = document.getElementById('rosterZfGrid');
+        zfEl.innerHTML = ALL_ZHANFA
+          .filter(([z]) => !zq || z.toLowerCase().includes(zq))
+          .map(([z, cnt]) => {
+            const on = state.ownedZfs.has(z);
+            return `
+              <button onclick="toggleOwnedItem('zf', '${escapeHtml(z)}')" class="px-2.5 py-1 rounded-lg text-xs border transition flex items-center gap-1 ${
+                on
+                  ? 'bg-sky-500/20 text-sky-200 border-sky-400/50 font-medium shadow-sm'
+                  : 'bg-ink-900/70 text-slate-500 border-slate-800 hover:border-slate-600 hover:text-slate-300'
+              }">
+                <span>${on ? '✓' : '＋'}</span>
+                <span>${escapeHtml(z)}</span>
+                <span class="text-[10px] opacity-65">(${cnt})</span>
+              </button>
+            `;
+          }).join('');
+
+        updateRosterBadgeAndSummary();
+      }
+
+      window.toggleOwnedItem = function (type, name) {
+        const set = type === 'gen' ? state.ownedGens : state.ownedZfs;
+        if (set.has(name)) set.delete(name);
+        else set.add(name);
+        saveRoster();
+        renderRosterGrids();
+      };
+
+      window.batchRoster = function (type, action) {
+        const allItems = (type === 'gen' ? ALL_GENERALS : ALL_ZHANFA).map(x => x[0]);
+        const set = type === 'gen' ? state.ownedGens : state.ownedZfs;
+        if (action === 'all') {
+          allItems.forEach(x => set.add(x));
+        } else if (action === 'none') {
+          set.clear();
+        } else if (action === 'invert') {
+          allItems.forEach(x => { if (set.has(x)) set.delete(x); else set.add(x); });
+        }
+        saveRoster();
+        renderRosterGrids();
+        runRosterOptimizer();
+      };
+
+      window.resetRosterAll = function (selectAll) {
+        state.ownedGens = new Set(selectAll ? ALL_GENERALS.map(x => x[0]) : []);
+        state.ownedZfs = new Set(selectAll ? ALL_ZHANFA.map(x => x[0]) : []);
+        saveRoster();
+        renderRosterGrids();
+        runRosterOptimizer();
+        showToast(selectAll ? '✅ 已勾選全部武將與戰法' : '🗑️ 已清空武將與戰法池');
+      };
+
+      window.toggleAlmostList = function () {
+        state.showAlmostList = !state.showAlmostList;
+        updateRosterBadgeAndSummary();
+      };
+
+      function assignComboResources(comboItems, maxShadow) {
+        // Assign generals (no duplicates allowed)
+        const usedGens = new Set();
+        const genAssign = [];
+        for (const item of comboItems) {
+          const picked = [];
+          for (const opts of item.ownedGenSlots) {
+            const g = opts.find(x => !usedGens.has(x));
+            if (!g) return null;
+            usedGens.add(g);
+            picked.push({ chosen: g, wasAlt: opts.length > 1 || item.team.wujiang3.includes('/') });
+          }
+          genAssign.push(picked);
+        }
+
+        // Assign zhanfa slots (fewest owned options first)
+        const allSlots = [];
+        comboItems.forEach((item, ti) => {
+          item.ownedZfSlots.forEach((slot, si) => {
+            allSlots.push({ len: slot.avail.length, ti, si, slot });
+          });
+        });
+        allSlots.sort((a, b) => a.len - b.len);
+
+        const usedZf = {};
+        let shadowUsed = 0;
+        const shadowSkills = [];
+        const zfAssign = comboItems.map(item => new Array(item.ownedZfSlots.length));
+
+        for (const entry of allSlots) {
+          const { ti, si, slot } = entry;
+          const free = slot.avail.find(z => (usedZf[z] || 0) === 0);
+          if (free) {
+            usedZf[free] = 1;
+            zfAssign[ti][si] = { skill: free, isShadow: false, wasAlt: slot.opts.length > 1, gi: slot.gi };
+          } else {
+            if (shadowUsed < maxShadow) {
+              const dup = slot.avail.find(z => (usedZf[z] || 0) === 1);
+              if (!dup) return null;
+              usedZf[dup] = 2;
+              shadowUsed++;
+              shadowSkills.push(dup);
+              zfAssign[ti][si] = { skill: dup, isShadow: true, wasAlt: slot.opts.length > 1, gi: slot.gi };
+            } else {
+              return null;
+            }
+          }
+        }
+        return { genAssign, zfAssign, shadowUsed, shadowSkills };
+      }
+
+      window.runRosterOptimizer = function () {
+        const t0 = performance.now();
+        const K = Number(document.getElementById('optTeamCount').value) || 4;
+        const objective = document.getElementById('optObjective').value || 'balanced';
+        const maxShadow = Number(document.getElementById('optMaxShadow').value) || 0;
+
+        const feasible = updateRosterBadgeAndSummary();
+        const statusBar = document.getElementById('optStatusBar');
+        const resultsWrap = document.getElementById('optResultsWrap');
+
+        if (feasible.length < K) {
+          statusBar.innerHTML = `<span class="text-rose-300">目前卡池僅能完整組建 ${feasible.length} 隊，不足目標 ${K} 隊。</span>`;
+          resultsWrap.innerHTML = `
+            <div class="glass-card rounded-2xl p-8 text-center space-y-3">
+              <div class="text-3xl">🎒</div>
+              <p class="text-sm text-slate-300">目前可組隊伍數（<strong>${feasible.length} 隊</strong>）小於目標共存隊數（<strong>${K} 隊</strong>）。</p>
+              <div class="flex flex-wrap justify-center gap-2">
+                ${feasible.length >= 2 ? `<button onclick="document.getElementById('optTeamCount').value='${feasible.length}'; runRosterOptimizer();" class="px-3.5 py-2 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 border border-gold-400/45 text-xs font-bold text-gold-200 transition">改為推薦 ${feasible.length} 隊共存</button>` : ''}
+                <button onclick="resetRosterAll(true)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 transition">一鍵全選卡池試算</button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        // Precompute masks & tier scores for feasible teams
+        const items = feasible.map(e => {
+          let advMask = 0, evenMask = 0;
+          META_TARGETS.forEach((tg, idx) => {
+            const m = getTeamMatchupForTarget(e.team, tg);
+            if (m === 'adv') advMask |= (1 << idx);
+            else if (m === 'even') evenMask |= (1 << idx);
+          });
+          const strictZfs = e.ownedZfSlots.filter(s => s.avail.length === 1).map(s => s.avail[0]);
+          return {
+            ...e,
+            advMask,
+            evenMask,
+            strictZfs,
+            tierScore: TIER_SCORE[e.team.tier] || 65,
+            consensus: getSourcesList(e.team.source).length,
+          };
+        });
+
+        // Sort items so high-value teams are explored first
+        items.sort((a, b) => b.tierScore - a.tierScore || b.consensus - a.consensus);
+
+        function bitCount(n) {
+          let c = 0;
+          while (n) { n &= (n - 1); c++; }
+          return c;
+        }
+
+        function scoreCombo(chosen, shadowUsed) {
+          let advMask = 0, evenMask = 0, tierSum = 0, consSum = 0;
+          for (const it of chosen) {
+            advMask |= it.advMask;
+            evenMask |= it.evenMask;
+            tierSum += it.tierScore;
+            consSum += it.consensus;
+          }
+          const cov = bitCount(advMask);
+          const evenOnly = bitCount(evenMask & ~advMask);
+          const avgTier = tierSum / chosen.length;
+          const avgCons = consSum / chosen.length;
+
+          let total = 0;
+          if (objective === 'coverage') {
+            total = cov * 120 + evenOnly * 30 + avgTier * 0.65 + avgCons * 2 - shadowUsed * 10;
+          } else if (objective === 'tier') {
+            total = avgTier * 4.5 + cov * 18 + evenOnly * 5 + avgCons * 4 - shadowUsed * 12;
+          } else {
+            total = cov * 48 + evenOnly * 14 + avgTier * 2.2 + avgCons * 3 - shadowUsed * 14;
+          }
+          return { total, cov, evenOnly, avgTier, advMask, evenMask };
+        }
+
+        const MAX_NODES = 60000;
+        let nodes = 0;
+        let validCount = 0;
+        const topPlans = [];
+        const TOP_LIMIT = 5;
+
+        const usedGens = new Set();
+        const usedStrictZf = {};
+
+        function dfs(start, chosen, strictConflicts) {
+          if (nodes >= MAX_NODES) return;
+          nodes++;
+
+          if (chosen.length === K) {
+            const assign = assignComboResources(chosen, maxShadow);
+            if (assign) {
+              validCount++;
+              const sc = scoreCombo(chosen, assign.shadowUsed);
+              if (topPlans.length < TOP_LIMIT || sc.total > topPlans[topPlans.length - 1].sc.total) {
+                topPlans.push({
+                  items: [...chosen],
+                  assign,
+                  sc,
+                });
+                topPlans.sort((a, b) => b.sc.total - a.sc.total);
+                if (topPlans.length > TOP_LIMIT) topPlans.pop();
+              }
+            }
+            return;
+          }
+
+          const rem = K - chosen.length;
+          if (items.length - start < rem) return;
+
+          for (let i = start; i < items.length; i++) {
+            const cand = items[i];
+            // Quick general check
+            let genOk = true;
+            for (const opts of cand.ownedGenSlots) {
+              if (opts.every(g => usedGens.has(g))) { genOk = false; break; }
+            }
+            if (!genOk) continue;
+
+            // Quick strict zhanfa check
+            let newSC = strictConflicts;
+            let zfOk = true;
+            for (const z of cand.strictZfs) {
+              const c = usedStrictZf[z] || 0;
+              if (c >= 2) { zfOk = false; break; }
+              if (c === 1) {
+                newSC++;
+                if (newSC > maxShadow) { zfOk = false; break; }
+              }
+            }
+            if (!zfOk) continue;
+
+            // Apply
+            const addedGens = [];
+            for (const opts of cand.ownedGenSlots) {
+              if (opts.length === 1) {
+                usedGens.add(opts[0]);
+                addedGens.push(opts[0]);
+              }
+            }
+            for (const z of cand.strictZfs) {
+              usedStrictZf[z] = (usedStrictZf[z] || 0) + 1;
+            }
+            chosen.push(cand);
+
+            dfs(i + 1, chosen, newSC);
+
+            // Backtrack
+            chosen.pop();
+            for (const z of cand.strictZfs) {
+              usedStrictZf[z]--;
+            }
+            for (const g of addedGens) {
+              usedGens.delete(g);
+            }
+          }
+        }
+
+        dfs(0, [], 0);
+        const elapsed = Math.max(1, Math.round(performance.now() - t0));
+
+        statusBar.innerHTML = `
+          <span>演算法掃描 <strong>${nodes.toLocaleString()}</strong> 節點，共找到 <strong class="text-gold-300">${validCount.toLocaleString()}</strong> 種合法共存組合（耗時 ${elapsed} ms）</span>
+          <span class="text-slate-500">以下列出排名前 ${topPlans.length} 的推薦方案</span>
+        `;
+
+        if (!topPlans.length) {
+          resultsWrap.innerHTML = `
+            <div class="glass-card rounded-2xl p-8 text-center space-y-3">
+              <div class="text-3xl">🔒</div>
+              <p class="text-sm text-slate-200">在「<strong>${K} 隊共存 ＋ 最多 ${maxShadow} 個影子戰法</strong>」條件下，找不到無武將衝突的合法組合。</p>
+              <p class="text-xs text-slate-400">這通常是因為多支核心隊伍搶奪「折衝禦侮 / 踐墨隨敵 / 勝敵益強」等通用戰法，或核心武將（如 SP諸葛亮、陸遜）重疊。</p>
+              <div class="flex flex-wrap justify-center gap-2 pt-1">
+                ${maxShadow < 2 ? `<button onclick="document.getElementById('optMaxShadow').value='${maxShadow + 1}'; runRosterOptimizer();" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/45 text-xs font-bold text-amber-200 transition">✨ 放寬至允許 ${maxShadow + 1} 個影子戰法</button>` : ''}
+                ${K > 2 ? `<button onclick="document.getElementById('optTeamCount').value='${K - 1}'; runRosterOptimizer();" class="px-3.5 py-2 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 border border-gold-400/45 text-xs font-bold text-gold-200 transition">改為計算 ${K - 1} 隊共存</button>` : ''}
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        resultsWrap.innerHTML = topPlans.map((plan, rankIdx) => {
+          const ids = plan.items.map(it => it.team.id);
+          const covPct = Math.round((plan.sc.cov / META_TARGETS.length) * 100);
+          const coveredTargets = [];
+          const evenTargets = [];
+          const blindTargets = [];
+          META_TARGETS.forEach((tg, idx) => {
+            if (plan.sc.advMask & (1 << idx)) coveredTargets.push(tg.short);
+            else if (plan.sc.evenMask & (1 << idx)) evenTargets.push(tg.short);
+            else blindTargets.push(tg.short);
+          });
+
+          const rankTitle = rankIdx === 0 ? '🏆 最佳推薦方案 #1' : `⭐ 推薦方案 #${rankIdx + 1}`;
+          const borderHighlight = rankIdx === 0 ? 'border-gold-400/60 shadow-lg shadow-amber-950/30' : 'border-slate-800';
+
+          return `
+            <div class="glass-card rounded-2xl p-5 border ${borderHighlight} space-y-4">
+              <!-- Plan Header -->
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-serif text-base font-bold ${rankIdx === 0 ? 'text-gold-300' : 'text-slate-100'}">${rankTitle}</span>
+                    <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                      熱門優勢覆蓋 ${plan.sc.cov}/${META_TARGETS.length} (${covPct}%)
+                    </span>
+                    ${plan.sc.evenOnly ? `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/35">＋${plan.sc.evenOnly} 均勢</span>` : ''}
+                    <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-500/15 text-indigo-200 border border-indigo-400/35">
+                      平均強度分 ${plan.sc.avgTier.toFixed(1)}
+                    </span>
+                    ${plan.assign.shadowUsed === 0
+                      ? `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-teal-500/15 text-teal-300 border border-teal-500/35">🔒 0 衝突完美共存</span>`
+                      : `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/20 text-amber-200 border border-amber-400/40">✨ 需影子戰法：${plan.assign.shadowSkills.map(escapeHtml).join('、')}</span>`
+                    }
+                  </div>
+                  <!-- Coverage Pills -->
+                  <div class="flex flex-wrap items-center gap-1.5 text-[11px] pt-1">
+                    ${coveredTargets.map(x => `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">✓ ${x}</span>`).join('')}
+                    ${evenTargets.map(x => `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">≈ ${x}</span>`).join('')}
+                    ${blindTargets.map(x => `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">✕ 盲區:${x}</span>`).join('')}
+                  </div>
+                </div>
+
+                <button onclick="applyPlanToCoexist([${ids.join(',')}])" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-ink-950 font-bold text-xs transition shrink-0">
+                  📥 套用到共存模擬器
+                </button>
+              </div>
+
+              <!-- Teams with Auto-Resolved Zhanfa -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${plan.items.map((item, ti) => {
+                  const t = item.team;
+                  const gAssign = plan.assign.genAssign[ti];
+                  const zAssign = plan.assign.zfAssign[ti];
+                  return `
+                    <div class="rounded-xl p-3.5 bg-ink-950/80 border border-slate-800 space-y-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${getTierBadgeClass(t.tier)}">${escapeHtml(t.tier)}</span>
+                          <button onclick="openModal(${t.id})" class="font-serif font-bold text-sm text-slate-100 hover:text-gold-300 transition">${escapeHtml(t.name)}</button>
+                          <span class="text-[11px] text-slate-400">${escapeHtml(t.formation)}</span>
+                        </div>
+                        <span class="inline-flex items-center gap-0.5">${renderTroopBadges(t.troop_type)}</span>
+                      </div>
+                      <div class="space-y-1 text-xs">
+                        ${[0, 1, 2].map(gi => {
+                          const gName = gAssign[gi].chosen;
+                          const gZfs = zAssign.filter(z => z.gi === gi);
+                          return `
+                            <div class="flex items-center gap-2">
+                              <span class="w-16 shrink-0 font-semibold text-gold-300 truncate">${escapeHtml(gName)}</span>
+                              <div class="flex flex-wrap items-center gap-1">
+                                ${gZfs.map(z => `
+                                  <span class="px-1.5 py-0.5 rounded text-[11px] ${
+                                    z.isShadow
+                                      ? 'bg-amber-500/20 text-amber-200 border border-amber-400/50'
+                                      : z.wasAlt
+                                        ? 'bg-sky-500/15 text-sky-200 border border-sky-400/35'
+                                        : 'bg-slate-800/80 text-slate-200'
+                                  }" title="${z.isShadow ? '此戰法需使用影子戰法' : z.wasAlt ? '系統自動從備選戰法中挑選不衝突配置' : '固定戰法'}">
+                                    ${escapeHtml(z.skill)}${z.isShadow ? '✨' : ''}
+                                  </span>
+                                `).join('')}
+                              </div>
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      };
+
+      window.applyPlanToCoexist = function (ids) {
+        state.coexistIds = ids.slice(0, 6);
+        saveCoexistIds();
+        document.getElementById('coexistBadge').textContent = state.coexistIds.length;
+        renderCatalog();
+        switchTab('coexist');
+        showToast('✅ 已套用推薦共存方案，可檢視完整矩陣與細節！');
+      };
+
       // ==================== TAB 3: TROOP REVERSE LOOKUP ====================
       function renderTroopLookup() {
         // Render 3 slots
@@ -1559,6 +2246,7 @@
           btn.classList.toggle('active', btn.dataset.tab === tabName);
         });
         if (tabName === 'coexist') renderCoexist();
+        if (tabName === 'roster') { renderRosterGrids(); runRosterOptimizer(); }
         if (tabName === 'troop') renderTroopLookup();
         if (tabName === 'counter') renderCounter();
         if (tabName === 'stats') renderStats();
@@ -1729,6 +2417,11 @@
       });
 
       document.getElementById('counterInput').addEventListener('input', renderCounter);
+      document.getElementById('rosterGenSearch').addEventListener('input', e => { state.rosterGenSearch = e.target.value; renderRosterGrids(); });
+      document.getElementById('rosterZfSearch').addEventListener('input', e => { state.rosterZfSearch = e.target.value; renderRosterGrids(); });
+      document.getElementById('optTeamCount').addEventListener('change', runRosterOptimizer);
+      document.getElementById('optObjective').addEventListener('change', runRosterOptimizer);
+      document.getElementById('optMaxShadow').addEventListener('change', runRosterOptimizer);
 
       document.getElementById('detailModal').addEventListener('click', e => {
         if (e.target.id === 'detailModal') closeModal();
