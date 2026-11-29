@@ -2,8 +2,19 @@
   "platform": "三謀 AI 小工具管理平台",
   "exclusive": "流星街專用",
   "author": "飛羽舞霜",
-  "updatedAt": "2026-11-25 07:25",
+  "updatedAt": "2026-11-29 11:25",
   "tools": [
+    {
+      "id": "gh-s7w4.html",
+      "name": "《三國：謀定天下》S7（陳倉之圍）配將資料庫 | 飛羽舞霜@W4-03落星閣",
+      "filename": "s7w4.html",
+      "dbFilename": "data.js",
+      "category": "陣容配將",
+      "version": "v1.2",
+      "icon": "⚔️",
+      "description": "請確認 index.html 與 data.js 放置於同一個資料夾內，然後重新整理頁面。",
+      "updatedAt": "2026-11-29 11:25"
+    },
     {
       "id": "gh-s7.html",
       "name": "S7 配將資料庫",
