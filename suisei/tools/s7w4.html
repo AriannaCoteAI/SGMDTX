@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《三國：謀定天下》S7（陳倉之圍）配將資料庫 | 飛羽舞霜@W4-03落星閣</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'serif'],
+          },
+          colors: {
+            ink: {
+              950: '#0a0c10',
+              900: '#10141c',
+              850: '#151b26',
+              800: '#1c2433',
+              700: '#273247',
+            },
+            gold: {
+              300: '#f5d78e',
+              400: '#e8bd5e',
+              500: '#d4a038',
+              600: '#b38022',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0a0c10;
+      color: #e5e7eb;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(212, 160, 56, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.06), transparent 32%);
+    }
+    .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: #10141c; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #2c3850; border-radius: 9999px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #d4a038; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(212, 160, 56, 0.22), rgba(212, 160, 56, 0.08));
+      border-color: rgba(232, 189, 94, 0.65);
+      color: #f5d78e;
+      box-shadow: 0 0 18px rgba(212, 160, 56, 0.14);
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(22, 28, 40, 0.92), rgba(15, 19, 28, 0.96));
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .glass-card:hover {
+      border-color: rgba(232, 189, 94, 0.35);
+    }
+    mark.hl {
+      background: rgba(232, 189, 94, 0.28);
+      color: #fde68a;
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-gold-500/30 selection:text-gold-300">
+
+  <!-- Missing data.js fallback banner -->
+  <div id="missingDataAlert" class="hidden max-w-3xl mx-auto mt-10 p-6 rounded-2xl bg-rose-950/60 border border-rose-500/40 text-rose-100">
+    <h2 class="text-xl font-bold mb-2">⚠️ 找不到資料庫檔案（data.js）</h2>
+    <p class="text-sm leading-relaxed text-rose-200/90">
+      請確認 <code class="px-1.5 py-0.5 rounded bg-black/40 text-amber-300">index.html</code> 與
+      <code class="px-1.5 py-0.5 rounded bg-black/40 text-amber-300">data.js</code> 放置於同一個資料夾內，然後重新整理頁面。
+    </p>
+  </div>
+
+  <div id="appRoot" class="hidden">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-ink-950/88 border-b border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div class="flex items-start sm:items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-amber-700 text-ink-950 font-serif font-black text-lg flex items-center justify-center shadow-lg shadow-amber-900/30 shrink-0">
+              謀
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 id="siteTitle" class="font-serif text-lg sm:text-xl font-bold tracking-wide text-slate-100">
+                  《三國：謀定天下》S7（陳倉之圍）配將資料庫
+                </h1>
+                <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-gold-500/15 text-gold-300 border border-gold-500/30">
+                  <span id="headerTeamCount">33</span> 隊收錄
+                </span>
+                <span class="px-2.5 py-0.5 text-[11px] font-medium rounded-full bg-indigo-500/15 text-indigo-200 border border-indigo-400/30">
+                  ✍️ 作者：<span id="headerAuthor">飛羽舞霜@W4-03落星閣</span>
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">
+                陣容檢索・多隊共存衝突與熱門覆蓋分析・戰場三兵種反查・克制對照・數據統計
+              </p>
+            </div>
+          </div>
+
+          <!-- Nav Tabs -->
+          <nav class="flex items-center gap-1.5 overflow-x-auto scrollbar-thin pb-0.5">
+            <button data-tab="catalog" class="tab-btn active px-3.5 py-2 rounded-xl border border-slate-800 text-xs sm:text-sm font-medium text-slate-300 hover:text-gold-300 transition whitespace-nowrap">
+              📜 陣容圖鑑
+            </button>
+            <button data-tab="coexist" class="tab-btn px-3.5 py-2 rounded-xl border border-slate-800 text-xs sm:text-sm font-medium text-slate-300 hover:text-gold-300 transition whitespace-nowrap flex items-center gap-1.5">
+              ⚔️ 共存模擬器
+              <span id="coexistBadge" class="px-1.5 py-0.2 rounded-full text-[11px] font-bold bg-gold-500/20 text-gold-300">0</span>
+            </button>
+            <button data-tab="troop" class="tab-btn px-3.5 py-2 rounded-xl border border-slate-800 text-xs sm:text-sm font-medium text-slate-300 hover:text-gold-300 transition whitespace-nowrap">
+              🛡️ 兵種反查
+            </button>
+            <button data-tab="counter" class="tab-btn px-3.5 py-2 rounded-xl border border-slate-800 text-xs sm:text-sm font-medium text-slate-300 hover:text-gold-300 transition whitespace-nowrap">
+              🎯 克制查詢
+            </button>
+            <button data-tab="stats" class="tab-btn px-3.5 py-2 rounded-xl border border-slate-800 text-xs sm:text-sm font-medium text-slate-300 hover:text-gold-300 transition whitespace-nowrap">
+              📊 統計總覽
+            </button>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+      <!-- ==================== TAB 1: CATALOG ==================== -->
+      <section id="tab-catalog" class="space-y-5">
+        <!-- Filter Bar -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-5 relative">
+              <input id="searchInput" type="text" placeholder="搜尋陣容、武將、戰法、幕僚、兵種、優劣勢或備註..."
+                class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-ink-950/90 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 transition" />
+              <span class="absolute left-3.5 top-2.5 text-slate-500">🔍</span>
+              <button id="clearSearchBtn" class="hidden absolute right-3 top-2.5 text-xs text-slate-400 hover:text-slate-200">✕</button>
+            </div>
+            <div class="md:col-span-2">
+              <select id="formationFilter" class="w-full px-3 py-2.5 rounded-xl bg-ink-950/90 border border-slate-700/80 text-sm text-slate-200 focus:outline-none focus:border-gold-400">
+                <option value="">全部陣型</option>
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <select id="sourceFilter" class="w-full px-3 py-2.5 rounded-xl bg-ink-950/90 border border-slate-700/80 text-sm text-slate-200 focus:outline-none focus:border-gold-400">
+                <option value="">全部來源</option>
+              </select>
+            </div>
+            <div class="md:col-span-3">
+              <select id="sortSelect" class="w-full px-3 py-2.5 rounded-xl bg-ink-950/90 border border-slate-700/80 text-sm text-slate-200 focus:outline-none focus:border-gold-400">
+                <option value="default">排序：預設收錄順序</option>
+                <option value="tier">排序：強度梯隊（高→低）</option>
+                <option value="consensus">排序：多表共識度（高→低）</option>
+                <option value="name">排序：陣容名稱</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-800/70">
+            <div id="tierPills" class="flex flex-wrap items-center gap-1.5"></div>
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                <input id="consensusOnly" type="checkbox" class="rounded border-slate-600 bg-ink-950 text-gold-500 focus:ring-gold-500/40" />
+                僅看多表共識（≥2家推薦）
+              </label>
+              <button id="resetFiltersBtn" class="px-2.5 py-1 rounded-lg text-xs text-slate-400 hover:text-gold-300 hover:bg-slate-800/70 transition">
+                重設篩選
+              </button>
+              <span class="text-xs text-slate-400">
+                顯示 <strong id="resultCount" class="text-gold-300">0</strong> / <span id="totalCount">33</span> 隊
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Team Grid -->
+        <div id="teamGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        <div id="emptyCatalog" class="hidden glass-card rounded-2xl p-12 text-center text-slate-400">
+          <div class="text-3xl mb-2">🗺️</div>
+          <p class="text-sm">找不到符合篩選條件的陣容，請嘗試調整關鍵字或重設篩選。</p>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: COEXISTENCE SIMULATOR ==================== -->
+      <section id="tab-coexist" class="hidden space-y-6">
+        <!-- Top Control & Presets -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-serif text-lg font-bold text-gold-300">⚔️ 多隊共存模擬器（上限 6 隊）</h2>
+              <p class="text-xs text-slate-400 mt-0.5">自動檢測武將重複、戰法嚴格衝突與替代選項重疊，並即時分析對 S7 熱門主流體系的打擊覆蓋率（自動記憶於本機）。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="applyCoexistPreset('hot4')" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs font-medium text-amber-200 transition">
+                🔥 熱門四隊共存
+              </button>
+              <button onclick="applyCoexistPreset('cup4')" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-xs font-medium text-emerald-200 transition">
+                🏆 杯賽低衝突四隊
+              </button>
+              <button onclick="clearCoexist()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/40 text-xs font-medium text-slate-300 hover:text-rose-200 transition">
+                🗑️ 清空編隊
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Add Selector -->
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <select id="coexistAddSelect" class="flex-1 px-3.5 py-2.5 rounded-xl bg-ink-950 border border-slate-700/80 text-sm text-slate-200 focus:outline-none focus:border-gold-400">
+              <option value="">＋ 從資料庫選擇陣容加入共存清單...</option>
+            </select>
+            <button id="coexistAddBtn" class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-ink-950 font-semibold text-sm transition shrink-0">
+              加入編隊
+            </button>
+          </div>
+        </div>
+
+        <!-- Selected Teams & Conflict Summary -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left: Selected Teams -->
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-200">已選共存隊伍（<span id="coexistCountLabel" class="text-gold-300">0</span> / 6）</h3>
+              <span class="text-xs text-slate-500">可點擊卡片查看詳情或移除</span>
+            </div>
+            <div id="coexistSelectedList" class="space-y-3"></div>
+          </div>
+
+          <!-- Right: Conflict Analysis -->
+          <div class="lg:col-span-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-200">⚠️ 武將與戰法衝突檢測</h3>
+            <div id="conflictReport" class="glass-card rounded-2xl p-4 space-y-4"></div>
+          </div>
+        </div>
+
+        <!-- NEW FEATURE 1: S7 META COVERAGE ANALYSIS -->
+        <div id="coverageSection" class="space-y-5">
+          <div class="glass-card rounded-2xl p-5 space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+              <div>
+                <h3 class="font-serif text-lg font-bold text-gold-300">🎯 S7 賽季熱門目標覆蓋分析</h3>
+                <p class="text-xs text-slate-400 mt-0.5">評估你目前共存陣容能否處理 S7 十大主流體系，並自動推薦「低衝突補位隊伍」填補盲區。</p>
+              </div>
+              <div id="coverageKpiWrap" class="flex items-center gap-3"></div>
+            </div>
+
+            <!-- Overall Progress Bar -->
+            <div id="coverageProgressWrap" class="space-y-2"></div>
+
+            <!-- Target Cards Grid -->
+            <div id="coverageTargetGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+          </div>
+
+          <!-- Interactive Coverage Matrix -->
+          <div id="coverageMatrixCard" class="glass-card rounded-2xl p-5 space-y-3 hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-serif text-base font-bold text-slate-100">📊 已選隊伍 × 熱門目標覆蓋矩陣</h3>
+              <div class="flex items-center gap-3 text-xs text-slate-400">
+                <span class="inline-flex items-center gap-1"><span class="w-4 h-4 rounded bg-emerald-500/25 border border-emerald-500/50 text-emerald-300 inline-flex items-center justify-center text-[10px] font-bold">優</span> 優勢覆蓋</span>
+                <span class="inline-flex items-center gap-1"><span class="w-4 h-4 rounded bg-amber-500/25 border border-amber-500/50 text-amber-300 inline-flex items-center justify-center text-[10px] font-bold">均</span> 均勢/視配置</span>
+                <span class="inline-flex items-center gap-1"><span class="w-4 h-4 rounded bg-rose-500/25 border border-rose-500/50 text-rose-300 inline-flex items-center justify-center text-[10px] font-bold">劣</span> 劣勢避戰</span>
+              </div>
+            </div>
+            <div id="coverageMatrixTable" class="overflow-x-auto scrollbar-thin"></div>
+          </div>
+
+          <!-- Per-team Coverage Breakdown -->
+          <div id="perTeamCoverageCard" class="glass-card rounded-2xl p-5 space-y-3 hidden">
+            <h3 class="font-serif text-base font-bold text-slate-100">🧩 各已選隊伍覆蓋範圍明細</h3>
+            <div id="perTeamCoverageList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: NEW FEATURE 2 - TROOP REVERSE LOOKUP ==================== -->
+      <section id="tab-troop" class="hidden space-y-5">
+        <div class="glass-card rounded-2xl p-5 space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-serif text-lg font-bold text-gold-300">🛡️ 戰場三兵種反向搜尋</h2>
+              <p class="text-xs text-slate-400 mt-0.5">在戰場上看到敵軍三個兵種圖示時，點選兵種即可反查可能是哪些主流隊伍，並自動對照你「共存模擬器」中的隊伍給出出戰建議。</p>
+            </div>
+            <div class="flex items-center gap-2 bg-ink-950 p-1 rounded-xl border border-slate-800 self-start">
+              <button id="troopModeUnordered" onclick="setTroopMode('unordered')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition bg-gold-500/20 text-gold-300 border border-gold-500/40">
+                不分順序（戰場同模）
+              </button>
+              <button id="troopModeOrdered" onclick="setTroopMode('ordered')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition text-slate-400 hover:text-slate-200 border border-transparent">
+                嚴格順序（1/2/3號位）
+              </button>
+            </div>
+          </div>
+
+          <!-- 3 Troop Slots + 4 Big Buttons -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div class="lg:col-span-5 flex items-center justify-center sm:justify-start gap-3">
+              <div id="troopSlots" class="flex items-center gap-2.5"></div>
+              <button onclick="clearTroopSlots()" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700 transition">
+                清空
+              </button>
+            </div>
+
+            <div class="lg:col-span-7 grid grid-cols-4 gap-2.5">
+              <button onclick="pickTroop('盾')" class="group py-3 px-2 rounded-xl bg-amber-950/35 hover:bg-amber-900/45 border border-amber-500/35 hover:border-amber-400 transition flex flex-col items-center gap-1">
+                <span class="text-xl">🛡️</span>
+                <span class="text-sm font-bold text-amber-300">盾兵</span>
+              </button>
+              <button onclick="pickTroop('槍')" class="group py-3 px-2 rounded-xl bg-sky-950/35 hover:bg-sky-900/45 border border-sky-500/35 hover:border-sky-400 transition flex flex-col items-center gap-1">
+                <span class="text-xl">🔱</span>
+                <span class="text-sm font-bold text-sky-300">槍兵</span>
+              </button>
+              <button onclick="pickTroop('弓')" class="group py-3 px-2 rounded-xl bg-emerald-950/35 hover:bg-emerald-900/45 border border-emerald-500/35 hover:border-emerald-400 transition flex flex-col items-center gap-1">
+                <span class="text-xl">🏹</span>
+                <span class="text-sm font-bold text-emerald-300">弓兵</span>
+              </button>
+              <button onclick="pickTroop('騎')" class="group py-3 px-2 rounded-xl bg-rose-950/35 hover:bg-rose-900/45 border border-rose-500/35 hover:border-rose-400 transition flex flex-col items-center gap-1">
+                <span class="text-xl">🐎</span>
+                <span class="text-sm font-bold text-rose-300">騎兵</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Common S7 Battlefield Troop Presets -->
+          <div class="pt-3 border-t border-slate-800/80 space-y-2">
+            <div class="text-xs text-slate-400 font-medium">⚡ S7 常見戰場兵種組合快選（點擊直接套用）：</div>
+            <div id="troopPresetWrap" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Same-model Alert & Results -->
+        <div id="troopSameModelAlert" class="hidden rounded-2xl p-4 bg-amber-950/35 border border-amber-500/40 text-amber-200 text-xs sm:text-sm leading-relaxed"></div>
+        <div id="troopResultHeader" class="flex items-center justify-between text-sm text-slate-300"></div>
+        <div id="troopResultGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ==================== TAB 4: COUNTER LOOKUP ==================== -->
+      <section id="tab-counter" class="hidden space-y-5">
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div>
+            <h2 class="font-serif text-lg font-bold text-gold-300">🎯 克制關係反查</h2>
+            <p class="text-xs text-slate-400 mt-0.5">點選熱門體系或輸入關鍵字，立即左右對照「哪些陣容剋它（優勢）」與「哪些陣容怕它（劣勢）」。</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="counterInput" type="text" placeholder="輸入對手關鍵字，例如：赤壁、司馬、薪火、孫堅、陸遜、馬雲祿、南蠻、周瑜..."
+              class="flex-1 px-4 py-2.5 rounded-xl bg-ink-950 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400" />
+            <button onclick="document.getElementById('counterInput').value=''; renderCounter();" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 transition">
+              清除
+            </button>
+          </div>
+          <div id="counterQuickTags" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+              <h3 class="font-bold text-emerald-300 text-sm sm:text-base">✅ 優勢克制該目標的陣容</h3>
+              <span id="counterAdvCount" class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300">0</span>
+            </div>
+            <div id="counterAdvList" class="space-y-3"></div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+              <h3 class="font-bold text-rose-300 text-sm sm:text-base">⚠️ 劣勢怕打該目標的陣容</h3>
+              <span id="counterDisCount" class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300">0</span>
+            </div>
+            <div id="counterDisList" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: STATS OVERVIEW ==================== -->
+      <section id="tab-stats" class="hidden space-y-5">
+        <div id="statsKpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h3 class="font-serif text-base font-bold text-gold-300">📐 陣型分佈（點擊篩選）</h3>
+            <div id="statsFormationChart" class="space-y-2.5"></div>
+          </div>
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h3 class="font-serif text-base font-bold text-gold-300">🏅 強度梯隊分佈（點擊篩選）</h3>
+            <div id="statsTierChart" class="space-y-2.5"></div>
+          </div>
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h3 class="font-serif text-base font-bold text-gold-300">📚 各資料來源收錄數（點擊篩選）</h3>
+            <div id="statsSourceChart" class="space-y-2.5"></div>
+          </div>
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h3 class="font-serif text-base font-bold text-gold-300">🔥 高頻通用戰法 TOP 18（點擊搜尋）</h3>
+            <div id="statsZhanfaChart" class="space-y-2 max-h-[380px] overflow-y-auto scrollbar-thin pr-1"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-10 border-t border-slate-800/80 bg-ink-950/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+        <div>
+          <span class="font-serif text-gold-300 font-semibold">《三國：謀定天下》S7（陳倉之圍）配將資料庫</span>
+          <span class="mx-2 text-slate-600">|</span>
+          <span>網頁與資料庫分離架構（index.html + data.js）</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-lg bg-indigo-500/10 border border-indigo-400/25 text-indigo-200 font-medium">
+            作者：<span id="footerAuthor">飛羽舞霜@W4-03落星閣</span>
+          </span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== DETAIL MODAL ==================== -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-ink-900 border border-gold-500/35 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3 bg-ink-950/70">
+        <div id="modalHeaderTitle" class="flex flex-wrap items-center gap-2"></div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="modalCopyBtn" class="px-3 py-1.5 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/40 text-xs font-medium text-gold-300 transition">
+            📋 複製配將文字
+          </button>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">✕</button>
+        </div>
+      </div>
+      <div id="modalBody" class="p-5 overflow-y-auto scrollbar-thin space-y-5 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-ink-800 border border-gold-400/50 text-gold-200 text-xs sm:text-sm shadow-xl"></div>
+
+  <!-- External Standalone Database -->
+  <script src="./data.js"></script>
+
+  <!-- Main Application Logic -->
+  <script>
+    (function () {
+      if (!window.S7_DB || !Array.isArray(window.S7_DB.teams)) {
+        document.getElementById('missingDataAlert').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('appRoot').classList.remove('hidden');
+
+      const DB = window.S7_DB;
+      const TEAMS = DB.teams;
+      const META_TARGETS = DB.metaTargets || [];
+      const AUTHOR = (DB.meta && DB.meta.author) ? DB.meta.author : '飛羽舞霜@W4-03落星閣';
+      const STORAGE_KEY = 's7_sanmou_coexist_ids_v2';
+
+      // Set meta labels
+      document.getElementById('siteTitle').textContent = (DB.meta && DB.meta.title) ? DB.meta.title : '《三國：謀定天下》S7（陳倉之圍）配將資料庫';
+      document.getElementById('headerTeamCount').textContent = TEAMS.length;
+      document.getElementById('totalCount').textContent = TEAMS.length;
+      document.getElementById('headerAuthor').textContent = AUTHOR;
+      document.getElementById('footerAuthor').textContent = AUTHOR;
+
+      // State
+      let state = {
+        activeTab: 'catalog',
+        search: '',
+        tier: '',
+        formation: '',
+        source: '',
+        consensusOnly: false,
+        sort: 'default',
+        coexistIds: loadCoexistIds(),
+        troopSlots: ['', '', ''],
+        troopMode: 'unordered', // 'unordered' | 'ordered'
+        counterQuery: '赤壁',
+        modalTeamId: null,
+      };
+
+      const TIER_ORDER = { 'T0.3': 1, 'T0.5+': 2, 'T0.5': 3, 'T0.8+': 4, 'T0.8': 5, 'T1': 6 };
+
+      function loadCoexistIds() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [1, 3, 5, 8]; // Default starter 4 teams
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) {
+            return arr.filter(id => TEAMS.some(t => t.id === id)).slice(0, 6);
+          }
+        } catch (e) {}
+        return [1, 3, 5, 8];
+      }
+
+      function saveCoexistIds() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.coexistIds));
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getSourcesList(srcStr) {
+        return String(srcStr || '').split('+').map(s => s.trim()).filter(Boolean);
+      }
+
+      function getTierBadgeClass(tier) {
+        if (tier === 'T0.3') return 'bg-gradient-to-r from-rose-500/25 to-amber-500/25 text-amber-200 border-amber-400/50';
+        if (tier === 'T0.5+' || tier === 'T0.5') return 'bg-gold-500/20 text-gold-300 border-gold-400/45';
+        if (tier === 'T0.8+' || tier === 'T0.8') return 'bg-sky-500/20 text-sky-300 border-sky-400/45';
+        return 'bg-slate-700/50 text-slate-300 border-slate-600/60';
+      }
+
+      function getTroopColor(ch) {
+        if (ch === '盾') return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+        if (ch === '槍') return 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+        if (ch === '弓') return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+        if (ch === '騎') return 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+        return 'bg-slate-800 text-slate-400 border-slate-700';
+      }
+
+      function renderTroopBadges(troopType) {
+        return Array.from(String(troopType || '')).map(ch =>
+          `<span class="inline-flex items-center justify-center w-5 h-5 rounded text-[11px] font-bold border ${getTroopColor(ch)}">${escapeHtml(ch)}</span>`
+        ).join('');
+      }
+
+      function parseZhanfaSlots(team) {
+        // Returns array of { slotSkills: string[], raw: string, general: string }
+        const res = [];
+        const zfs = [team.zhanfa1, team.zhanfa2, team.zhanfa3];
+        const wjs = [team.wujiang1, team.wujiang2, team.wujiang3];
+        zfs.forEach((zf, i) => {
+          String(zf || '').split('+').map(s => s.trim()).filter(Boolean).forEach(part => {
+            const opts = part.split('/').map(o => o.trim()).filter(Boolean);
+            res.push({ options: opts, isStrict: opts.length === 1, raw: part, general: wjs[i] });
+          });
+        });
+        return res;
+      }
+
+      // Evaluate a team's matchup against a meta target
+      function matchKeywordInText(text, target) {
+        const s = String(text || '');
+        if (!s) return false;
+        if (target.id === 'zhouyu') {
+          // Distinguish 老周瑜 / 百爆周瑜 vs SP周瑜
+          if (s.includes('老周瑜') || s.includes('百爆周瑜')) return true;
+          const cleaned = s.replace(/SP周瑜/g, '');
+          return cleaned.includes('周瑜');
+        }
+        return (target.keywords || []).some(k => s.includes(k));
+      }
+
+      function getTeamMatchupForTarget(team, target) {
+        const adv = String(team.advantage || '');
+        const dis = String(team.disadvantage || '');
+        const inAdv = matchKeywordInText(adv, target);
+        const inDis = matchKeywordInText(dis, target);
+
+        // Check if explicitly mentioned as 均勢 / 平 in advantage
+        let isEven = false;
+        if (inAdv) {
+          // Look for phrases like "均勢...目標" or "平目標"
+          const segments = adv.split(/[；;。]/);
+          const matchedSegs = segments.filter(seg => matchKeywordInText(seg, target));
+          if (matchedSegs.length > 0 && matchedSegs.every(seg => /(均勢|平|五五|一戰之力|可碰|亦能碰)/.test(seg) && !/(大優|完剋|完克|專剋|專克|壓制|拳打|腳踢)/.test(seg))) {
+            isEven = true;
+          }
+        }
+
+        if (inAdv && !isEven && !inDis) return 'adv';
+        if (inAdv && inDis) return 'even';
+        if (isEven) return 'even';
+        if (inDis) return 'dis';
+        return 'none';
+      }
+
+      // Compute conflict score if candidateTeam were added to currentIds
+      function calcAddConflictScore(candidateTeam, currentIds) {
+        const currentTeams = currentIds.map(id => TEAMS.find(t => t.id === id)).filter(Boolean);
+        let genConflicts = 0;
+        let strictZfConflicts = 0;
+        let flexZfConflicts = 0;
+
+        const candGens = [candidateTeam.wujiang1, candidateTeam.wujiang2, candidateTeam.wujiang3]
+          .flatMap(g => String(g).split('/').map(x => x.trim()));
+        const curGens = new Set();
+        currentTeams.forEach(t => {
+          [t.wujiang1, t.wujiang2, t.wujiang3].forEach(g => {
+            String(g).split('/').map(x => x.trim()).forEach(x => curGens.add(x));
+          });
+        });
+        candGens.forEach(g => { if (curGens.has(g)) genConflicts++; });
+
+        const curStrict = new Set();
+        const curAll = new Set();
+        currentTeams.forEach(t => {
+          parseZhanfaSlots(t).forEach(slot => {
+            slot.options.forEach(opt => {
+              curAll.add(opt);
+              if (slot.isStrict) curStrict.add(opt);
+            });
+          });
+        });
+
+        parseZhanfaSlots(candidateTeam).forEach(slot => {
+          if (slot.isStrict) {
+            if (curStrict.has(slot.options[0])) strictZfConflicts++;
+            else if (curAll.has(slot.options[0])) flexZfConflicts++;
+          } else {
+            if (slot.options.every(o => curStrict.has(o))) strictZfConflicts++;
+            else if (slot.options.some(o => curAll.has(o))) flexZfConflicts++;
+          }
+        });
+
+        return { genConflicts, strictZfConflicts, flexZfConflicts, score: genConflicts * 100 + strictZfConflicts * 15 + flexZfConflicts * 3 };
+      }
+
+      // ==================== INIT FILTERS ====================
+      function initFilters() {
+        const formations = [...new Set(TEAMS.map(t => t.formation).filter(Boolean))];
+        const fSel = document.getElementById('formationFilter');
+        formations.forEach(f => {
+          const opt = document.createElement('option');
+          opt.value = f; opt.textContent = f;
+          fSel.appendChild(opt);
+        });
+
+        const sources = [...new Set(TEAMS.flatMap(t => getSourcesList(t.source)))].sort();
+        const sSel = document.getElementById('sourceFilter');
+        sources.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s; opt.textContent = s;
+          sSel.appendChild(opt);
+        });
+
+        const tiers = ['', ...Object.keys(TIER_ORDER).filter(tr => TEAMS.some(t => t.tier === tr))];
+        const pillsWrap = document.getElementById('tierPills');
+        pillsWrap.innerHTML = tiers.map(tr => `
+          <button data-tier="${escapeHtml(tr)}" class="tier-pill px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${tr === '' ? 'bg-gold-500/20 text-gold-300 border-gold-400/50' : 'bg-ink-950/70 text-slate-400 border-slate-800 hover:text-slate-200'}">
+            ${tr === '' ? '全部梯隊' : escapeHtml(tr)}
+          </button>
+        `).join('');
+
+        pillsWrap.querySelectorAll('.tier-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.tier = btn.dataset.tier;
+            updateTierPillUI();
+            renderCatalog();
+          });
+        });
+
+        // Coexist add dropdown
+        const addSel = document.getElementById('coexistAddSelect');
+        TEAMS.forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t.id;
+          opt.textContent = `[${t.tier}] ${t.name}（${t.wujiang1} / ${t.wujiang2} / ${t.wujiang3}｜${t.formation}）`;
+          addSel.appendChild(opt);
+        });
+
+        // Counter quick tags
+        const quickTags = ['赤壁', '皇馬', '丕馬', '司馬懿', '薪火', '孫堅', '陸遜', '馬雲祿', '南蠻', '周瑜', '魏延', '追擊', '趙雲'];
+        document.getElementById('counterQuickTags').innerHTML = quickTags.map(tag => `
+          <button onclick="setCounterQuery('${tag}')" class="px-3 py-1 rounded-full text-xs font-medium bg-ink-950 hover:bg-gold-500/20 text-slate-300 hover:text-gold-300 border border-slate-700/80 hover:border-gold-400/50 transition">
+            ${tag}
+          </button>
+        `).join('');
+
+        // Troop common presets (dynamically grouped by sorted multiset)
+        const groups = {};
+        TEAMS.forEach(t => {
+          const key = Array.from(t.troop_type || '').sort().join('');
+          if (!key) return;
+          if (!groups[key]) groups[key] = [];
+          groups[key].push(t);
+        });
+        const sortedGroups = Object.entries(groups).sort((a, b) => b[1].length - a[1].length);
+        document.getElementById('troopPresetWrap').innerHTML = sortedGroups.map(([key, list]) => {
+          const counts = {};
+          Array.from(key).forEach(ch => counts[ch] = (counts[ch] || 0) + 1);
+          const label = Object.entries(counts).map(([ch, c]) => `${c}${ch}`).join('');
+          return `
+            <button onclick="applyTroopPreset('${key}')" class="px-2.5 py-1.5 rounded-xl bg-ink-950/90 hover:bg-gold-500/15 border border-slate-700/80 hover:border-gold-400/50 text-xs text-slate-200 transition flex items-center gap-1.5">
+              <span class="font-semibold text-gold-300">${label}</span>
+              <span class="text-[11px] text-slate-400">(${list.length}隊)</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function updateTierPillUI() {
+        document.querySelectorAll('.tier-pill').forEach(btn => {
+          const active = btn.dataset.tier === state.tier;
+          btn.className = `tier-pill px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+            active
+              ? 'bg-gold-500/20 text-gold-300 border-gold-400/50'
+              : 'bg-ink-950/70 text-slate-400 border-slate-800 hover:text-slate-200'
+          }`;
+        });
+      }
+
+      // ==================== TAB 1: CATALOG ====================
+      function renderCatalog() {
+        const q = state.search.trim().toLowerCase();
+        let list = TEAMS.filter(t => {
+          if (state.tier && t.tier !== state.tier) return false;
+          if (state.formation && t.formation !== state.formation) return false;
+          if (state.source && !getSourcesList(t.source).includes(state.source)) return false;
+          if (state.consensusOnly && getSourcesList(t.source).length < 2) return false;
+          if (q) {
+            const hay = [
+              t.name, t.tier, t.formation, t.troop_type,
+              t.wujiang1, t.wujiang2, t.wujiang3,
+              t.zhanfa1, t.zhanfa2, t.zhanfa3,
+              t.stat_alloc1, t.stat_alloc2, t.stat_alloc3,
+              t.taolue1, t.taolue2, t.taolue3,
+              t.equipment1, t.equipment2, t.equipment3,
+              t.advantage, t.disadvantage, t.official_post, t.notes, t.source
+            ].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (state.sort === 'tier') {
+          list.sort((a, b) => (TIER_ORDER[a.tier] || 99) - (TIER_ORDER[b.tier] || 99) || a.id - b.id);
+        } else if (state.sort === 'consensus') {
+          list.sort((a, b) => getSourcesList(b.source).length - getSourcesList(a.source).length || (TIER_ORDER[a.tier] || 99) - (TIER_ORDER[b.tier] || 99));
+        } else if (state.sort === 'name') {
+          list.sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
+        }
+
+        document.getElementById('resultCount').textContent = list.length;
+        const grid = document.getElementById('teamGrid');
+        const empty = document.getElementById('emptyCatalog');
+
+        if (!list.length) {
+          grid.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        grid.innerHTML = list.map(t => {
+          const srcs = getSourcesList(t.source);
+          const inCoexist = state.coexistIds.includes(t.id);
+          return `
+            <article class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3.5 transition">
+              <div class="space-y-3">
+                <!-- Card Header -->
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${getTierBadgeClass(t.tier)}">${escapeHtml(t.tier)}</span>
+                      <h3 class="font-serif font-bold text-base text-slate-100">${escapeHtml(t.name)}</h3>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-slate-400">
+                      <span class="px-2 py-0.5 rounded bg-ink-950 border border-slate-800 text-slate-300">${escapeHtml(t.formation)}</span>
+                      <span class="inline-flex items-center gap-1">${renderTroopBadges(t.troop_type)}</span>
+                      ${srcs.length >= 2 ? `<span class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-[10px]">共識 ×${srcs.length}</span>` : ''}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 3 Generals & Zhanfa -->
+                <div class="space-y-1.5 bg-ink-950/75 rounded-xl p-2.5 border border-slate-800/80 text-xs">
+                  ${[1, 2, 3].map(i => `
+                    <div class="flex items-start gap-2">
+                      <span class="w-16 shrink-0 font-semibold text-gold-300 truncate" title="${escapeHtml(t['wujiang' + i])}">${escapeHtml(t['wujiang' + i])}</span>
+                      <span class="text-slate-300 leading-snug">${escapeHtml(t['zhanfa' + i])}</span>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <!-- Advantage / Disadvantage -->
+                <div class="space-y-1.5 text-xs leading-relaxed">
+                  <p class="text-emerald-300/90 line-clamp-2"><span class="font-bold text-emerald-400">優：</span>${escapeHtml(t.advantage)}</p>
+                  <p class="text-rose-300/90 line-clamp-2"><span class="font-bold text-rose-400">劣：</span>${escapeHtml(t.disadvantage)}</p>
+                </div>
+              </div>
+
+              <!-- Footer Actions -->
+              <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1">
+                  ${srcs.map(s => `<span class="px-1.5 py-0.5 rounded bg-slate-800/80 text-[10px] text-slate-400">${escapeHtml(s)}</span>`).join('')}
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="toggleCoexist(${t.id})" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
+                    inCoexist
+                      ? 'bg-gold-500/20 text-gold-300 border-gold-400/50 hover:bg-rose-950/60 hover:text-rose-300 hover:border-rose-500/40'
+                      : 'bg-ink-950 text-slate-300 border-slate-700 hover:border-gold-400/50 hover:text-gold-300'
+                  }">
+                    ${inCoexist ? '✓ 已選共存' : '＋共存'}
+                  </button>
+                  <button onclick="openModal(${t.id})" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+                    詳情
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // ==================== TAB 2: COEXISTENCE + META COVERAGE ====================
+      function renderCoexist() {
+        document.getElementById('coexistBadge').textContent = state.coexistIds.length;
+        document.getElementById('coexistCountLabel').textContent = state.coexistIds.length;
+
+        const selectedTeams = state.coexistIds.map(id => TEAMS.find(t => t.id === id)).filter(Boolean);
+
+        // Compute conflicts
+        const genMap = {};
+        const strictZfMap = {};
+        const allZfMap = {};
+
+        selectedTeams.forEach(t => {
+          [t.wujiang1, t.wujiang2, t.wujiang3].forEach(rawG => {
+            String(rawG).split('/').map(g => g.trim()).filter(Boolean).forEach(g => {
+              if (!genMap[g]) genMap[g] = [];
+              if (!genMap[g].includes(t.name)) genMap[g].push(t.name);
+            });
+          });
+          parseZhanfaSlots(t).forEach(slot => {
+            slot.options.forEach(opt => {
+              if (!allZfMap[opt]) allZfMap[opt] = [];
+              allZfMap[opt].push({ team: t.name, isStrict: slot.isStrict, raw: slot.raw });
+              if (slot.isStrict) {
+                if (!strictZfMap[opt]) strictZfMap[opt] = [];
+                if (!strictZfMap[opt].includes(t.name)) strictZfMap[opt].push(t.name);
+              }
+            });
+          });
+        });
+
+        const dupGens = Object.entries(genMap).filter(([, arr]) => arr.length > 1);
+        const strictConflicts = Object.entries(strictZfMap).filter(([, arr]) => arr.length > 1);
+        const strictNames = new Set(strictConflicts.map(([k]) => k));
+        const flexOverlaps = Object.entries(allZfMap).filter(([k, arr]) => {
+          const uniqueTeams = [...new Set(arr.map(x => x.team))];
+          return uniqueTeams.length > 1 && !strictNames.has(k);
+        }).map(([k, arr]) => [k, [...new Set(arr.map(x => x.team))]]);
+
+        // Render selected list
+        const listEl = document.getElementById('coexistSelectedList');
+        if (!selectedTeams.length) {
+          listEl.innerHTML = `
+            <div class="glass-card rounded-2xl p-8 text-center text-slate-400 text-sm">
+              尚未選擇任何隊伍，請從上方下拉選單加入，或點選「熱門四隊共存」快速開始。
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = selectedTeams.map((t, idx) => `
+            <div class="glass-card rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1.5 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="w-5 h-5 rounded-full bg-gold-500/20 text-gold-300 text-[11px] font-bold inline-flex items-center justify-center">${idx + 1}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${getTierBadgeClass(t.tier)}">${escapeHtml(t.tier)}</span>
+                  <button onclick="openModal(${t.id})" class="font-serif font-bold text-slate-100 hover:text-gold-300 transition">${escapeHtml(t.name)}</button>
+                  <span class="text-xs text-slate-400">${escapeHtml(t.formation)}</span>
+                  <span class="inline-flex items-center gap-0.5">${renderTroopBadges(t.troop_type)}</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-xs text-slate-300">
+                  ${[1, 2, 3].map(i => `
+                    <div class="bg-ink-950/70 rounded-lg px-2 py-1 border border-slate-800/80">
+                      <span class="text-gold-300 font-semibold">${escapeHtml(t['wujiang' + i])}</span>
+                      <div class="text-[11px] text-slate-400 truncate" title="${escapeHtml(t['zhanfa' + i])}">${escapeHtml(t['zhanfa' + i])}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="flex sm:flex-col items-center gap-1.5 shrink-0">
+                <button onclick="openModal(${t.id})" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 transition">詳情</button>
+                <button onclick="toggleCoexist(${t.id})" class="px-2.5 py-1 rounded-lg bg-rose-950/50 hover:bg-rose-900/70 border border-rose-500/30 text-xs text-rose-300 transition">移除</button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // Render conflict report
+        const repEl = document.getElementById('conflictReport');
+        if (!selectedTeams.length) {
+          repEl.innerHTML = `<p class="text-xs text-slate-400">加入至少 2 支隊伍後將自動進行衝突分析。</p>`;
+        } else {
+          const allClear = dupGens.length === 0 && strictConflicts.length === 0 && flexOverlaps.length === 0;
+          repEl.innerHTML = `
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-xl p-2.5 bg-ink-950/80 border ${dupGens.length ? 'border-rose-500/50' : 'border-slate-800'}">
+                <div class="text-lg font-bold ${dupGens.length ? 'text-rose-400' : 'text-emerald-400'}">${dupGens.length}</div>
+                <div class="text-[11px] text-slate-400">武將重複</div>
+              </div>
+              <div class="rounded-xl p-2.5 bg-ink-950/80 border ${strictConflicts.length ? 'border-rose-500/50' : 'border-slate-800'}">
+                <div class="text-lg font-bold ${strictConflicts.length ? 'text-rose-400' : 'text-emerald-400'}">${strictConflicts.length}</div>
+                <div class="text-[11px] text-slate-400">戰法嚴格衝突</div>
+              </div>
+              <div class="rounded-xl p-2.5 bg-ink-950/80 border ${flexOverlaps.length ? 'border-amber-500/50' : 'border-slate-800'}">
+                <div class="text-lg font-bold ${flexOverlaps.length ? 'text-amber-300' : 'text-emerald-400'}">${flexOverlaps.length}</div>
+                <div class="text-[11px] text-slate-400">替代重疊</div>
+              </div>
+            </div>
+
+            ${allClear ? `
+              <div class="rounded-xl p-3 bg-emerald-950/40 border border-emerald-500/35 text-xs text-emerald-200">
+                ✅ 完美共存！目前所選隊伍之間完全沒有武將重複或戰法衝突。
+              </div>
+            ` : ''}
+
+            ${dupGens.length ? `
+              <div class="space-y-1.5">
+                <div class="text-xs font-bold text-rose-300">🚨 武將重複（無法共存）</div>
+                ${dupGens.map(([g, ts]) => `
+                  <div class="text-xs bg-rose-950/35 border border-rose-500/30 rounded-lg px-2.5 py-1.5 text-rose-200">
+                    <strong>${escapeHtml(g)}</strong>：${ts.map(escapeHtml).join('、')}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            ${strictConflicts.length ? `
+              <div class="space-y-1.5">
+                <div class="text-xs font-bold text-rose-300">🔴 戰法嚴格衝突（需影子戰法或換陣）</div>
+                ${strictConflicts.map(([z, ts]) => `
+                  <div class="text-xs bg-rose-950/35 border border-rose-500/30 rounded-lg px-2.5 py-1.5 text-rose-200">
+                    <strong>${escapeHtml(z)}</strong>：${ts.map(escapeHtml).join('、')}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            ${flexOverlaps.length ? `
+              <div class="space-y-1.5">
+                <div class="text-xs font-bold text-amber-300">🟡 可調替代重疊（可改帶 / 備選戰法解決）</div>
+                ${flexOverlaps.map(([z, ts]) => `
+                  <div class="text-xs bg-amber-950/30 border border-amber-500/30 rounded-lg px-2.5 py-1.5 text-amber-200">
+                    <strong>${escapeHtml(z)}</strong>：${ts.map(escapeHtml).join('、')}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          `;
+        }
+
+        // Render S7 Meta Target Coverage Analysis
+        renderCoverageAnalysis(selectedTeams);
+      }
+
+      function renderCoverageAnalysis(selectedTeams) {
+        const kpiWrap = document.getElementById('coverageKpiWrap');
+        const progWrap = document.getElementById('coverageProgressWrap');
+        const gridEl = document.getElementById('coverageTargetGrid');
+        const matrixCard = document.getElementById('coverageMatrixCard');
+        const matrixTable = document.getElementById('coverageMatrixTable');
+        const perTeamCard = document.getElementById('perTeamCoverageCard');
+        const perTeamList = document.getElementById('perTeamCoverageList');
+
+        const targetResults = META_TARGETS.map(target => {
+          const advTeams = [];
+          const evenTeams = [];
+          const disTeams = [];
+          selectedTeams.forEach(t => {
+            const m = getTeamMatchupForTarget(t, target);
+            if (m === 'adv') advTeams.push(t);
+            else if (m === 'even') evenTeams.push(t);
+            else if (m === 'dis') disTeams.push(t);
+          });
+
+          // If uncovered (no advTeams), find best low-conflict recommendation from unselected teams
+          let recommendation = null;
+          if (advTeams.length === 0 && state.coexistIds.length < 6) {
+            const candidates = TEAMS
+              .filter(t => !state.coexistIds.includes(t.id) && getTeamMatchupForTarget(t, target) === 'adv')
+              .map(t => ({ team: t, conflict: calcAddConflictScore(t, state.coexistIds) }))
+              .sort((a, b) => a.conflict.score - b.conflict.score || (TIER_ORDER[a.team.tier] || 99) - (TIER_ORDER[b.team.tier] || 99));
+            if (candidates.length > 0) recommendation = candidates[0];
+          }
+
+          return { target, advTeams, evenTeams, disTeams, recommendation };
+        });
+
+        const coveredCount = targetResults.filter(r => r.advTeams.length > 0).length;
+        const evenOnlyCount = targetResults.filter(r => r.advTeams.length === 0 && r.evenTeams.length > 0).length;
+        const blindCount = META_TARGETS.length - coveredCount - evenOnlyCount;
+        const pct = META_TARGETS.length ? Math.round((coveredCount / META_TARGETS.length) * 100) : 0;
+
+        kpiWrap.innerHTML = `
+          <div class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-xs">
+            <span class="text-slate-400">優勢覆蓋</span>
+            <strong class="text-emerald-300 text-sm ml-1">${coveredCount}/${META_TARGETS.length}</strong>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-xs">
+            <span class="text-slate-400">盲區</span>
+            <strong class="text-rose-300 text-sm ml-1">${blindCount}</strong>
+          </div>
+        `;
+
+        progWrap.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-300">賽季十大主流目標「優勢覆蓋率」：<strong class="text-gold-300">${pct}%</strong>（另有 ${evenOnlyCount} 個目標具均勢對抗能力）</span>
+            <span class="text-slate-400">${pct >= 80 ? '🔥 覆蓋極佳' : pct >= 50 ? '⚔️ 中等覆蓋' : '⚠️ 建議補強盲區'}</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-ink-950 border border-slate-800 overflow-hidden flex">
+            <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full transition-all" style="width:${(coveredCount / META_TARGETS.length) * 100}%"></div>
+            <div class="bg-amber-500/75 h-full transition-all" style="width:${(evenOnlyCount / META_TARGETS.length) * 100}%"></div>
+          </div>
+        `;
+
+        gridEl.innerHTML = targetResults.map(r => {
+          const isCovered = r.advTeams.length > 0;
+          const isEvenOnly = !isCovered && r.evenTeams.length > 0;
+          const borderCls = isCovered
+            ? 'border-emerald-500/40 bg-emerald-950/20'
+            : isEvenOnly
+              ? 'border-amber-500/40 bg-amber-950/20'
+              : 'border-rose-500/35 bg-rose-950/15';
+          const statusBadge = isCovered
+            ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300">已覆蓋 (${r.advTeams.length})</span>`
+            : isEvenOnly
+              ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300">僅均勢 (${r.evenTeams.length})</span>`
+              : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300">未覆蓋盲區</span>`;
+
+          return `
+            <div class="rounded-xl p-3 border ${borderCls} flex flex-col justify-between gap-2.5">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-bold text-xs text-slate-100">${escapeHtml(r.target.name)}</span>
+                  ${statusBadge}
+                </div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(r.target.desc)}</div>
+
+                ${r.advTeams.length ? `
+                  <div class="flex flex-wrap gap-1 pt-1">
+                    ${r.advTeams.map(t => `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-200 text-[10px] border border-emerald-500/30">✓ ${escapeHtml(t.name)}</span>`).join('')}
+                  </div>
+                ` : ''}
+
+                ${!r.advTeams.length && r.evenTeams.length ? `
+                  <div class="flex flex-wrap gap-1 pt-1">
+                    ${r.evenTeams.map(t => `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 text-[10px] border border-amber-500/30">≈ ${escapeHtml(t.name)}</span>`).join('')}
+                  </div>
+                ` : ''}
+
+                ${r.disTeams.length ? `
+                  <div class="text-[10px] text-rose-300/90 pt-0.5">
+                    ⚠️ 我方有 ${r.disTeams.length} 隊怕打（${r.disTeams.map(t => escapeHtml(t.name)).join('、')}）
+                  </div>
+                ` : ''}
+              </div>
+
+              ${!isCovered && r.recommendation ? `
+                <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-1.5">
+                  <div class="min-w-0">
+                    <div class="text-[10px] text-slate-400">低衝突補位建議：</div>
+                    <div class="text-[11px] font-semibold text-gold-300 truncate" title="${escapeHtml(r.recommendation.team.name)}">
+                      ${escapeHtml(r.recommendation.team.name)}
+                      <span class="text-[10px] text-slate-400 font-normal">(${r.recommendation.conflict.genConflicts ? '將衝' : r.recommendation.conflict.strictZfConflicts ? `${r.recommendation.conflict.strictZfConflicts}戰法衝` : '低衝突'})</span>
+                    </div>
+                  </div>
+                  <button onclick="toggleCoexist(${r.recommendation.team.id})" class="px-2 py-1 rounded-lg bg-gold-500/20 hover:bg-gold-500/35 border border-gold-400/40 text-[10px] font-bold text-gold-200 shrink-0 transition">
+                    ＋補位
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        // Matrix & Per-team breakdown
+        if (!selectedTeams.length) {
+          matrixCard.classList.add('hidden');
+          perTeamCard.classList.add('hidden');
+          return;
+        }
+        matrixCard.classList.remove('hidden');
+        perTeamCard.classList.remove('hidden');
+
+        matrixTable.innerHTML = `
+          <table class="w-full text-xs border-collapse min-w-[680px]">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="text-left py-2 px-2.5 font-semibold sticky left-0 bg-ink-900">已選隊伍</th>
+                ${META_TARGETS.map(tg => `<th class="py-2 px-1.5 text-center font-semibold">${escapeHtml(tg.short)}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70">
+              ${selectedTeams.map(t => `
+                <tr class="hover:bg-slate-800/30">
+                  <td class="py-2.5 px-2.5 font-semibold text-slate-200 whitespace-nowrap sticky left-0 bg-ink-900/95">
+                    ${escapeHtml(t.name)}
+                  </td>
+                  ${META_TARGETS.map(tg => {
+                    const m = getTeamMatchupForTarget(t, tg);
+                    const tip = escapeHtml(`【${t.name} 對 ${tg.name}】\n優：${t.advantage}\n劣：${t.disadvantage}`);
+                    if (m === 'adv') return `<td class="py-2 px-1.5 text-center"><span title="${tip}" class="inline-flex items-center justify-center w-7 h-6 rounded-md bg-emerald-500/25 border border-emerald-500/50 text-emerald-300 font-bold cursor-help">優</span></td>`;
+                    if (m === 'even') return `<td class="py-2 px-1.5 text-center"><span title="${tip}" class="inline-flex items-center justify-center w-7 h-6 rounded-md bg-amber-500/25 border border-amber-500/50 text-amber-300 font-bold cursor-help">均</span></td>`;
+                    if (m === 'dis') return `<td class="py-2 px-1.5 text-center"><span title="${tip}" class="inline-flex items-center justify-center w-7 h-6 rounded-md bg-rose-500/25 border border-rose-500/50 text-rose-300 font-bold cursor-help">劣</span></td>`;
+                    return `<td class="py-2 px-1.5 text-center text-slate-600">—</td>`;
+                  }).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+
+        perTeamList.innerHTML = selectedTeams.map(t => {
+          const advTags = [], evenTags = [], disTags = [];
+          META_TARGETS.forEach(tg => {
+            const m = getTeamMatchupForTarget(t, tg);
+            if (m === 'adv') advTags.push(tg.short);
+            else if (m === 'even') evenTags.push(tg.short);
+            else if (m === 'dis') disTags.push(tg.short);
+          });
+          return `
+            <div class="rounded-xl p-3.5 bg-ink-950/75 border border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${getTierBadgeClass(t.tier)}">${escapeHtml(t.tier)}</span>
+                  <span class="font-serif font-bold text-slate-100 text-sm">${escapeHtml(t.name)}</span>
+                </div>
+                <span class="text-[11px] text-slate-400">${escapeHtml(t.formation)}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 text-[11px]">
+                ${advTags.map(x => `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">優：${x}</span>`).join('')}
+                ${evenTags.map(x => `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">均：${x}</span>`).join('')}
+                ${disTags.map(x => `<span class="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30">劣：${x}</span>`).join('')}
+                ${(!advTags.length && !evenTags.length && !disTags.length) ? `<span class="text-slate-500">暫無對應十大熱門體系標籤</span>` : ''}
+              </div>
+              <div class="text-xs space-y-1 pt-1 border-t border-slate-800/70">
+                <p class="text-emerald-300/85"><strong class="text-emerald-400">優勢原文：</strong>${escapeHtml(t.advantage)}</p>
+                <p class="text-rose-300/85"><strong class="text-rose-400">劣勢原文：</strong>${escapeHtml(t.disadvantage)}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ==================== TAB 3: TROOP REVERSE LOOKUP ====================
+      function renderTroopLookup() {
+        // Render 3 slots
+        const slotsWrap = document.getElementById('troopSlots');
+        slotsWrap.innerHTML = state.troopSlots.map((val, idx) => `
+          <button onclick="clearSingleTroopSlot(${idx})" title="點擊清除此格"
+            class="w-16 h-16 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center transition ${
+              val
+                ? `${getTroopColor(val)} border-solid shadow-md`
+                : 'border-slate-700 bg-ink-950/70 text-slate-500 hover:border-slate-500'
+            }">
+            <span class="text-[10px] opacity-75">${state.troopMode === 'ordered' ? `${idx + 1}號位` : `兵種${idx + 1}`}</span>
+            <span class="text-lg font-bold">${val || '？'}</span>
+          </button>
+        `).join('');
+
+        // Update mode button styles
+        const uBtn = document.getElementById('troopModeUnordered');
+        const oBtn = document.getElementById('troopModeOrdered');
+        if (state.troopMode === 'unordered') {
+          uBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition bg-gold-500/20 text-gold-300 border border-gold-500/40';
+          oBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition text-slate-400 hover:text-slate-200 border border-transparent';
+        } else {
+          oBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition bg-gold-500/20 text-gold-300 border border-gold-500/40';
+          uBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition text-slate-400 hover:text-slate-200 border border-transparent';
+        }
+
+        const picked = state.troopSlots.filter(Boolean);
+        let matches = [];
+
+        if (picked.length === 0) {
+          matches = [...TEAMS];
+        } else if (state.troopMode === 'ordered') {
+          matches = TEAMS.filter(t => {
+            const chars = Array.from(t.troop_type || '');
+            return state.troopSlots.every((slot, i) => !slot || chars[i] === slot);
+          });
+        } else {
+          // Unordered multiset containment (if 1 or 2 picked, match any team containing at least those counts; if 3 picked, exact multiset)
+          const needCounts = {};
+          picked.forEach(ch => needCounts[ch] = (needCounts[ch] || 0) + 1);
+          matches = TEAMS.filter(t => {
+            const tCounts = {};
+            Array.from(t.troop_type || '').forEach(ch => tCounts[ch] = (tCounts[ch] || 0) + 1);
+            return Object.entries(needCounts).every(([ch, cnt]) => (tCounts[ch] || 0) >= cnt);
+          });
+        }
+
+        // Same-model warning when 3 troops selected and >1 matches
+        const alertEl = document.getElementById('troopSameModelAlert');
+        if (picked.length === 3 && matches.length > 1) {
+          alertEl.classList.remove('hidden');
+          alertEl.innerHTML = `
+            ⚠️ <strong>戰場同模警示：</strong>「${picked.join('＋')}」在資料庫中共對應到 <strong>${matches.length} 支不同隊伍</strong>（${matches.map(m => escapeHtml(m.name)).join('、')}），實戰接戰前建議結合行軍速度、兵種站位或對手同盟習慣綜合判斷！
+          `;
+        } else {
+          alertEl.classList.add('hidden');
+        }
+
+        document.getElementById('troopResultHeader').innerHTML = `
+          <span>${picked.length ? `篩選條件：<strong>${picked.join(' / ')}</strong>（${state.troopMode === 'unordered' ? '不分順序' : '嚴格位置'}）` : '尚未點選兵種，顯示全部陣容（請點選上方兵種按鈕或快選標籤）'}</span>
+          <span class="text-gold-300 font-bold">共 ${matches.length} 隊符合</span>
+        `;
+
+        const myTeams = state.coexistIds.map(id => TEAMS.find(t => t.id === id)).filter(Boolean);
+
+        // Helper: find which of my coexist teams counter this matched enemy team
+        function getCoexistAdviceForEnemy(enemyTeam) {
+          if (!myTeams.length) return null;
+          // Find which meta target(s) this enemy belongs to, plus its own name/core generals
+          const enemyKeywords = new Set([enemyTeam.name.split('（')[0]]);
+          META_TARGETS.forEach(tg => {
+            const hay = `${enemyTeam.name} ${enemyTeam.wujiang1} ${enemyTeam.wujiang2} ${enemyTeam.wujiang3}`;
+            if (matchKeywordInText(hay, tg)) {
+              tg.keywords.forEach(k => enemyKeywords.add(k));
+            }
+          });
+
+          const good = [], bad = [];
+          myTeams.forEach(my => {
+            const myAdv = String(my.advantage || '');
+            const myDis = String(my.disadvantage || '');
+            const enemyAdv = String(enemyTeam.advantage || '');
+            const enemyDis = String(enemyTeam.disadvantage || '');
+
+            // Check direct target match
+            let isGood = false, isBad = false;
+            META_TARGETS.forEach(tg => {
+              const enemyHay = `${enemyTeam.name} ${enemyTeam.wujiang1} ${enemyTeam.wujiang2} ${enemyTeam.wujiang3}`;
+              if (matchKeywordInText(enemyHay, tg)) {
+                const m = getTeamMatchupForTarget(my, tg);
+                if (m === 'adv') isGood = true;
+                if (m === 'dis') isBad = true;
+              }
+              const myHay = `${my.name} ${my.wujiang1} ${my.wujiang2} ${my.wujiang3}`;
+              if (matchKeywordInText(myHay, tg)) {
+                const em = getTeamMatchupForTarget(enemyTeam, tg);
+                if (em === 'dis') isGood = true;
+                if (em === 'adv') isBad = true;
+              }
+            });
+
+            if (isGood && !isBad) good.push(my.name);
+            else if (isBad && !isGood) bad.push(my.name);
+          });
+          return { good, bad };
+        }
+
+        const grid = document.getElementById('troopResultGrid');
+        if (!matches.length) {
+          grid.innerHTML = `
+            <div class="col-span-full glass-card rounded-2xl p-10 text-center text-slate-400 text-sm">
+              資料庫中沒有符合此三兵種組合的隊伍，可嘗試切換為「不分順序（戰場同模）」或減少條件。
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = matches.map(t => {
+          const advice = getCoexistAdviceForEnemy(t);
+          return `
+            <article class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+              <div class="space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${getTierBadgeClass(t.tier)}">${escapeHtml(t.tier)}</span>
+                      <h3 class="font-serif font-bold text-slate-100">${escapeHtml(t.name)}</h3>
+                    </div>
+                    <div class="text-xs text-slate-400 mt-1">${escapeHtml(t.formation)}｜${escapeHtml(t.wujiang1)}・${escapeHtml(t.wujiang2)}・${escapeHtml(t.wujiang3)}</div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">${renderTroopBadges(t.troop_type)}</div>
+                </div>
+
+                <div class="text-xs space-y-1 bg-ink-950/70 rounded-xl p-2.5 border border-slate-800/80">
+                  <div class="text-slate-300"><strong class="text-gold-300">站位：</strong>${escapeHtml(t.positioning)}</div>
+                  <div class="text-emerald-300/90"><strong class="text-emerald-400">它優：</strong>${escapeHtml(t.advantage)}</div>
+                  <div class="text-rose-300/90"><strong class="text-rose-400">它怕：</strong>${escapeHtml(t.disadvantage)}</div>
+                </div>
+
+                ${advice && (advice.good.length || advice.bad.length) ? `
+                  <div class="rounded-xl p-2.5 bg-indigo-950/30 border border-indigo-500/30 text-xs space-y-1">
+                    <div class="text-[11px] font-bold text-indigo-200">⚔️ 我方共存出戰建議</div>
+                    ${advice.good.length ? `<div class="text-emerald-300">✅ 推薦出戰：${advice.good.map(escapeHtml).join('、')}</div>` : ''}
+                    ${advice.bad.length ? `<div class="text-rose-300">🚫 建議避戰：${advice.bad.map(escapeHtml).join('、')}</div>` : ''}
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="pt-2 border-t border-slate-800/80 flex justify-end">
+                <button onclick="openModal(${t.id})" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 transition">查看完整配置</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // ==================== TAB 4: COUNTER LOOKUP ====================
+      function highlightKw(text, kw) {
+        const safe = escapeHtml(text);
+        if (!kw) return safe;
+        const escapedKw = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return safe.replace(new RegExp(escapedKw, 'gi'), m => `<mark class="hl">${m}</mark>`);
+      }
+
+      function renderCounter() {
+        const kw = document.getElementById('counterInput').value.trim();
+        state.counterQuery = kw;
+
+        const advList = [], disList = [];
+        if (kw) {
+          const isOldZhouYu = kw === '周瑜';
+          TEAMS.forEach(t => {
+            const adv = String(t.advantage || '');
+            const dis = String(t.disadvantage || '');
+            const matchAdv = isOldZhouYu ? (adv.includes('老周瑜') || adv.includes('百爆周瑜') || adv.replace(/SP周瑜/g, '').includes('周瑜')) : adv.toLowerCase().includes(kw.toLowerCase());
+            const matchDis = isOldZhouYu ? (dis.includes('老周瑜') || dis.includes('百爆周瑜') || dis.replace(/SP周瑜/g, '').includes('周瑜')) : dis.toLowerCase().includes(kw.toLowerCase());
+            if (matchAdv) advList.push(t);
+            if (matchDis) disList.push(t);
+          });
+        }
+
+        document.getElementById('counterAdvCount').textContent = advList.length;
+        document.getElementById('counterDisCount').textContent = disList.length;
+
+        const renderMiniCard = (t, type) => `
+          <div onclick="openModal(${t.id})" class="cursor-pointer rounded-xl p-3 bg-ink-950/80 hover:bg-ink-800/80 border border-slate-800 hover:border-gold-500/40 transition space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${getTierBadgeClass(t.tier)}">${escapeHtml(t.tier)}</span>
+                <span class="font-serif font-bold text-sm text-slate-100">${escapeHtml(t.name)}</span>
+              </div>
+              <div class="flex items-center gap-1">${renderTroopBadges(t.troop_type)}</div>
+            </div>
+            <div class="text-[11px] text-slate-400">${escapeHtml(t.wujiang1)}・${escapeHtml(t.wujiang2)}・${escapeHtml(t.wujiang3)}（${escapeHtml(t.formation)}）</div>
+            <p class="text-xs leading-relaxed ${type === 'adv' ? 'text-emerald-200/90' : 'text-rose-200/90'}">
+              ${highlightKw(type === 'adv' ? t.advantage : t.disadvantage, kw)}
+            </p>
+          </div>
+        `;
+
+        document.getElementById('counterAdvList').innerHTML = advList.length
+          ? advList.map(t => renderMiniCard(t, 'adv')).join('')
+          : `<p class="text-xs text-slate-500 py-6 text-center">${kw ? '無明確記載優勢克制此關鍵字的陣容' : '請輸入關鍵字或點擊上方標籤'}</p>`;
+
+        document.getElementById('counterDisList').innerHTML = disList.length
+          ? disList.map(t => renderMiniCard(t, 'dis')).join('')
+          : `<p class="text-xs text-slate-500 py-6 text-center">${kw ? '無明確記載劣勢怕打此關鍵字的陣容' : '請輸入關鍵字或點擊上方標籤'}</p>`;
+      }
+
+      // ==================== TAB 5: STATS OVERVIEW ====================
+      function renderStats() {
+        const consensusCount = TEAMS.filter(t => getSourcesList(t.source).length >= 2).length;
+        const singleCount = TEAMS.length - consensusCount;
+        const allSources = [...new Set(TEAMS.flatMap(t => getSourcesList(t.source)))];
+
+        document.getElementById('statsKpiGrid').innerHTML = [
+          { label: '收錄陣容總數', val: TEAMS.length, sub: 'S7 陳倉之圍', color: 'text-gold-300' },
+          { label: '多表共識陣容', val: consensusCount, sub: `${Math.round(consensusCount / TEAMS.length * 100)}% 雙源以上推薦`, color: 'text-emerald-300' },
+          { label: '單表獨有陣容', val: singleCount, sub: '特化/共存變體', color: 'text-sky-300' },
+          { label: '涵蓋攻略來源', val: allSources.length, sub: allSources.join('・'), color: 'text-indigo-300' },
+        ].map(k => `
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-slate-400">${k.label}</div>
+            <div class="text-2xl font-black mt-1 ${k.color}">${k.val}</div>
+            <div class="text-[11px] text-slate-500 mt-1 truncate">${escapeHtml(k.sub)}</div>
+          </div>
+        `).join('');
+
+        function renderBarChart(containerId, entries, maxVal, colorClass, onClickFnName) {
+          document.getElementById(containerId).innerHTML = entries.map(([label, cnt]) => {
+            const pct = Math.round((cnt / TEAMS.length) * 100);
+            const width = Math.max(6, Math.round((cnt / maxVal) * 100));
+            return `
+              <button onclick="${onClickFnName}('${escapeHtml(label)}')" class="w-full text-left group">
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="text-slate-200 group-hover:text-gold-300 font-medium transition">${escapeHtml(label)}</span>
+                  <span class="text-slate-400">${cnt} 隊 (${pct}%)</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-ink-950 overflow-hidden">
+                  <div class="${colorClass} h-full rounded-full transition-all group-hover:brightness-125" style="width:${width}%"></div>
+                </div>
+              </button>
+            `;
+          }).join('');
+        }
+
+        // Formation counts
+        const fMap = {};
+        TEAMS.forEach(t => { if (t.formation) fMap[t.formation] = (fMap[t.formation] || 0) + 1; });
+        const fEntries = Object.entries(fMap).sort((a, b) => b[1] - a[1]);
+        renderBarChart('statsFormationChart', fEntries, fEntries[0]?.[1] || 1, 'bg-gradient-to-r from-amber-500 to-gold-300', 'jumpFilterFormation');
+
+        // Tier counts
+        const tMap = {};
+        TEAMS.forEach(t => { if (t.tier) tMap[t.tier] = (tMap[t.tier] || 0) + 1; });
+        const tEntries = Object.entries(tMap).sort((a, b) => (TIER_ORDER[a[0]] || 99) - (TIER_ORDER[b[0]] || 99));
+        renderBarChart('statsTierChart', tEntries, Math.max(...tEntries.map(x => x[1]), 1), 'bg-gradient-to-r from-rose-500 to-amber-400', 'jumpFilterTier');
+
+        // Source counts
+        const sMap = {};
+        TEAMS.forEach(t => getSourcesList(t.source).forEach(s => sMap[s] = (sMap[s] || 0) + 1));
+        const sEntries = Object.entries(sMap).sort((a, b) => b[1] - a[1]);
+        renderBarChart('statsSourceChart', sEntries, sEntries[0]?.[1] || 1, 'bg-gradient-to-r from-indigo-500 to-sky-400', 'jumpFilterSource');
+
+        // Top 18 Zhanfa
+        const zMap = {};
+        TEAMS.forEach(t => {
+          const seenInTeam = new Set();
+          parseZhanfaSlots(t).forEach(slot => slot.options.forEach(opt => seenInTeam.add(opt)));
+          seenInTeam.forEach(opt => zMap[opt] = (zMap[opt] || 0) + 1);
+        });
+        const zEntries = Object.entries(zMap).sort((a, b) => b[1] - a[1]).slice(0, 18);
+        renderBarChart('statsZhanfaChart', zEntries, zEntries[0]?.[1] || 1, 'bg-gradient-to-r from-emerald-500 to-teal-400', 'jumpSearchKeyword');
+      }
+
+      // ==================== MODAL ====================
+      function parsePosVisual(posStr) {
+        const s = String(posStr || '');
+        const frontMatch = s.match(/前排：([^｜|（(]+)/);
+        const backMatch = s.match(/後排：([^｜|（(]+)/);
+        return {
+          front: frontMatch ? frontMatch[1].trim() : '',
+          back: backMatch ? backMatch[1].trim() : '',
+        };
+      }
+
+      window.openModal = function (id) {
+        const t = TEAMS.find(x => x.id === id);
+        if (!t) return;
+        state.modalTeamId = id;
+
+        document.getElementById('modalHeaderTitle').innerHTML = `
+          <span class="px-2 py-0.5 rounded-md text-xs font-bold border ${getTierBadgeClass(t.tier)}">${escapeHtml(t.tier)}</span>
+          <h2 class="font-serif text-lg font-bold text-slate-100">${escapeHtml(t.name)}</h2>
+          <span class="px-2 py-0.5 rounded bg-ink-800 text-xs text-slate-300 border border-slate-700">${escapeHtml(t.formation)}</span>
+          <span class="inline-flex items-center gap-1">${renderTroopBadges(t.troop_type)}</span>
+        `;
+
+        const pos = parsePosVisual(t.positioning);
+        const legacyStats = String(t.stat_alloc || '').split('｜');
+        const legacyTaolue = String(t.taolue || '').split('｜');
+        const legacyEquip = String(t.equipment || '').split('｜');
+        const statsArr = [1, 2, 3].map((i, idx) => t['stat_alloc' + i] || legacyStats[idx] || '');
+        const taolueArr = [1, 2, 3].map((i, idx) => t['taolue' + i] || legacyTaolue[idx] || '');
+        const equipArr = [1, 2, 3].map((i, idx) => t['equipment' + i] || legacyEquip[idx] || '');
+
+        document.getElementById('modalBody').innerHTML = `
+          <!-- Visual Positioning -->
+          <div class="rounded-xl p-4 bg-ink-950/80 border border-slate-800 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-gold-300">♟️ 陣型站位與幕僚</span>
+              <span class="text-xs text-indigo-300">幕僚 / 官職：<strong>${escapeHtml(t.official_post || '無特別限定')}</strong></span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="rounded-lg p-3 bg-amber-950/25 border border-amber-500/30">
+                <div class="text-[11px] text-amber-300 font-bold mb-1">🛡️ 前排承傷 / 先手</div>
+                <div class="text-slate-100 font-semibold">${escapeHtml(pos.front || t.positioning)}</div>
+              </div>
+              <div class="rounded-lg p-3 bg-sky-950/25 border border-sky-500/30">
+                <div class="text-[11px] text-sky-300 font-bold mb-1">🏹 後排輸出 / 輔助</div>
+                <div class="text-slate-100 font-semibold">${escapeHtml(pos.back || '（一字陣無後排）')}</div>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-400">原始站位說明：${escapeHtml(t.positioning)}</div>
+          </div>
+
+          <!-- 3 Generals Detail -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            ${[0, 1, 2].map(idx => {
+              const i = idx + 1;
+              return `
+                <div class="rounded-xl p-3.5 bg-ink-950/80 border border-slate-800 space-y-2">
+                  <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                    <span class="font-serif font-bold text-gold-300 text-base">${escapeHtml(t['wujiang' + i])}</span>
+                    ${renderTroopBadges((t.troop_type || '')[idx] || '')}
+                  </div>
+                  <div class="text-xs space-y-1.5">
+                    <div><span class="text-slate-400">戰法：</span><span class="text-slate-100 font-medium">${escapeHtml(t['zhanfa' + i])}</span></div>
+                    <div><span class="text-slate-400">加點：</span><span class="text-slate-300">${escapeHtml(statsArr[idx] || '見備註')}</span></div>
+                    <div><span class="text-slate-400">韜略：</span><span class="text-slate-300">${escapeHtml(taolueArr[idx] || '見備註')}</span></div>
+                    <div><span class="text-slate-400">裝備詞條：</span><span class="text-amber-200">${escapeHtml(equipArr[idx] || '—')}</span></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Matchups & Notes -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="rounded-xl p-3.5 bg-emerald-950/25 border border-emerald-500/30 space-y-1">
+              <div class="font-bold text-emerald-300">✅ 優勢對局</div>
+              <p class="text-slate-200 leading-relaxed">${escapeHtml(t.advantage)}</p>
+            </div>
+            <div class="rounded-xl p-3.5 bg-rose-950/25 border border-rose-500/30 space-y-1">
+              <div class="font-bold text-rose-300">⚠️ 劣勢與注意事項</div>
+              <p class="text-slate-200 leading-relaxed">${escapeHtml(t.disadvantage)}</p>
+            </div>
+          </div>
+
+          <div class="rounded-xl p-3.5 bg-ink-950/70 border border-slate-800 text-xs space-y-1.5">
+            <div class="font-bold text-gold-300">📝 實戰備註與細節</div>
+            <p class="text-slate-300 leading-relaxed">${escapeHtml(t.notes || '無')}</p>
+            <div class="pt-1 text-[11px] text-slate-400">資料來源：${escapeHtml(t.source)}</div>
+          </div>
+        `;
+
+        document.getElementById('detailModal').classList.remove('hidden');
+      };
+
+      window.closeModal = function () {
+        document.getElementById('detailModal').classList.add('hidden');
+      };
+
+      document.getElementById('modalCopyBtn').addEventListener('click', () => {
+        const t = TEAMS.find(x => x.id === state.modalTeamId);
+        if (!t) return;
+        const legacyStats = String(t.stat_alloc || '').split('｜');
+        const legacyTaolue = String(t.taolue || '').split('｜');
+        const legacyEquip = String(t.equipment || '').split('｜');
+        const genLines = [1, 2, 3].map((i, idx) => {
+          const wj = t['wujiang' + i];
+          const zf = t['zhanfa' + i];
+          const st = t['stat_alloc' + i] || legacyStats[idx] || '—';
+          const tl = t['taolue' + i] || legacyTaolue[idx] || '—';
+          const eq = t['equipment' + i] || legacyEquip[idx] || '—';
+          return `• ${wj}：${zf}\n  加點：${st}｜韜略：${tl}｜裝備：${eq}`;
+        });
+        const txt = [
+          `【${t.tier}】${t.name}（${t.formation}｜${t.troop_type}）`,
+          ...genLines,
+          `站位：${t.positioning}`,
+          `幕僚：${t.official_post || '無'}`,
+          `優勢：${t.advantage}`,
+          `劣勢：${t.disadvantage}`,
+          `備註：${t.notes}`,
+          `整理：${AUTHOR}`,
+        ].join('\n');
+        navigator.clipboard.writeText(txt).then(() => showToast('✅ 已複製完整配將文字到剪貼簿！'));
+      });
+
+      // ==================== GLOBAL ACTIONS ====================
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('section[id^="tab-"]').forEach(sec => {
+          sec.classList.toggle('hidden', sec.id !== `tab-${tabName}`);
+        });
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        if (tabName === 'coexist') renderCoexist();
+        if (tabName === 'troop') renderTroopLookup();
+        if (tabName === 'counter') renderCounter();
+        if (tabName === 'stats') renderStats();
+      }
+
+      window.toggleCoexist = function (id) {
+        const idx = state.coexistIds.indexOf(id);
+        if (idx >= 0) {
+          state.coexistIds.splice(idx, 1);
+          showToast('已從共存清單移除');
+        } else {
+          if (state.coexistIds.length >= 6) {
+            showToast('⚠️ 共存模擬器最多可選 6 隊，請先移除一隊');
+            return;
+          }
+          state.coexistIds.push(id);
+          const t = TEAMS.find(x => x.id === id);
+          showToast(`✅ 已加入共存：${t ? t.name : ''}`);
+        }
+        saveCoexistIds();
+        document.getElementById('coexistBadge').textContent = state.coexistIds.length;
+        renderCatalog();
+        if (state.activeTab === 'coexist') renderCoexist();
+        if (state.activeTab === 'troop') renderTroopLookup();
+      };
+
+      window.applyCoexistPreset = function (preset) {
+        const findId = namePart => (TEAMS.find(t => t.name.includes(namePart)) || {}).id;
+        if (preset === 'hot4') {
+          state.coexistIds = ['赤壁弓（常規版）', '皇馬盾', '郝昭薪火', '左堅寧'].map(findId).filter(Boolean);
+          showToast('🔥 已套用「熱門四隊共存」');
+        } else if (preset === 'cup4') {
+          state.coexistIds = ['皇馬盾', '仙術堅（左于堅）', '雁陸陸（續航版）', '百爆周瑜'].map(findId).filter(Boolean);
+          showToast('🏆 已套用「杯賽低衝突四隊」');
+        }
+        saveCoexistIds();
+        renderCatalog();
+        renderCoexist();
+      };
+
+      window.clearCoexist = function () {
+        state.coexistIds = [];
+        saveCoexistIds();
+        renderCatalog();
+        renderCoexist();
+        showToast('🗑️ 已清空共存編隊');
+      };
+
+      window.pickTroop = function (ch) {
+        const emptyIdx = state.troopSlots.indexOf('');
+        if (emptyIdx === -1) {
+          state.troopSlots = [ch, '', ''];
+        } else {
+          state.troopSlots[emptyIdx] = ch;
+        }
+        renderTroopLookup();
+      };
+
+      window.clearSingleTroopSlot = function (idx) {
+        state.troopSlots[idx] = '';
+        renderTroopLookup();
+      };
+
+      window.clearTroopSlots = function () {
+        state.troopSlots = ['', '', ''];
+        renderTroopLookup();
+      };
+
+      window.setTroopMode = function (mode) {
+        state.troopMode = mode;
+        renderTroopLookup();
+      };
+
+      window.applyTroopPreset = function (key) {
+        const chars = Array.from(key);
+        state.troopMode = 'unordered';
+        state.troopSlots = [chars[0] || '', chars[1] || '', chars[2] || ''];
+        renderTroopLookup();
+      };
+
+      window.setCounterQuery = function (kw) {
+        document.getElementById('counterInput').value = kw;
+        renderCounter();
+      };
+
+      // Stats jump helpers
+      window.jumpFilterFormation = function (f) {
+        resetFilters(false);
+        state.formation = f;
+        document.getElementById('formationFilter').value = f;
+        switchTab('catalog');
+        renderCatalog();
+      };
+      window.jumpFilterTier = function (tr) {
+        resetFilters(false);
+        state.tier = tr;
+        updateTierPillUI();
+        switchTab('catalog');
+        renderCatalog();
+      };
+      window.jumpFilterSource = function (s) {
+        resetFilters(false);
+        state.source = s;
+        document.getElementById('sourceFilter').value = s;
+        switchTab('catalog');
+        renderCatalog();
+      };
+      window.jumpSearchKeyword = function (kw) {
+        resetFilters(false);
+        state.search = kw;
+        document.getElementById('searchInput').value = kw;
+        document.getElementById('clearSearchBtn').classList.remove('hidden');
+        switchTab('catalog');
+        renderCatalog();
+      };
+
+      function resetFilters(shouldRender = true) {
+        state.search = '';
+        state.tier = '';
+        state.formation = '';
+        state.source = '';
+        state.consensusOnly = false;
+        state.sort = 'default';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('clearSearchBtn').classList.add('hidden');
+        document.getElementById('formationFilter').value = '';
+        document.getElementById('sourceFilter').value = '';
+        document.getElementById('consensusOnly').checked = false;
+        document.getElementById('sortSelect').value = 'default';
+        updateTierPillUI();
+        if (shouldRender) renderCatalog();
+      }
+
+      // ==================== EVENT LISTENERS ====================
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      searchInput.addEventListener('input', () => {
+        state.search = searchInput.value;
+        clearSearchBtn.classList.toggle('hidden', !state.search);
+        renderCatalog();
+      });
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        state.search = '';
+        clearSearchBtn.classList.add('hidden');
+        renderCatalog();
+      });
+
+      document.getElementById('formationFilter').addEventListener('change', e => { state.formation = e.target.value; renderCatalog(); });
+      document.getElementById('sourceFilter').addEventListener('change', e => { state.source = e.target.value; renderCatalog(); });
+      document.getElementById('sortSelect').addEventListener('change', e => { state.sort = e.target.value; renderCatalog(); });
+      document.getElementById('consensusOnly').addEventListener('change', e => { state.consensusOnly = e.target.checked; renderCatalog(); });
+      document.getElementById('resetFiltersBtn').addEventListener('click', () => resetFilters(true));
+
+      document.getElementById('coexistAddBtn').addEventListener('click', () => {
+        const val = Number(document.getElementById('coexistAddSelect').value);
+        if (!val) return;
+        if (state.coexistIds.includes(val)) {
+          showToast('此隊伍已在共存清單中');
+          return;
+        }
+        toggleCoexist(val);
+        document.getElementById('coexistAddSelect').value = '';
+      });
+
+      document.getElementById('counterInput').addEventListener('input', renderCounter);
+
+      document.getElementById('detailModal').addEventListener('click', e => {
+        if (e.target.id === 'detailModal') closeModal();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeModal();
+      });
+
+      // ==================== BOOT ====================
+      initFilters();
+      document.getElementById('coexistBadge').textContent = state.coexistIds.length;
+      document.getElementById('counterInput').value = state.counterQuery;
+      renderCatalog();
+    })();
+  </script>
+</body>
+</html>
