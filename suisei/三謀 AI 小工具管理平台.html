@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三謀 AI 小工具管理平台 | 流星街專用 · 飛羽舞霜</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090d14;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(245, 158, 11, 0.12), transparent 38%),
+        radial-gradient(circle at 85% 18%, rgba(99, 102, 241, 0.10), transparent 36%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.07), transparent 45%);
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0f17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+    .dropzone-active {
+      border-color: #f59e0b !important;
+      background-color: rgba(245, 158, 11, 0.1) !important;
+    }
+    .glass-card {
+      background: linear-gradient(160deg, rgba(17, 24, 39, 0.92), rgba(11, 15, 23, 0.96));
+      backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#090d14]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 品牌識別 -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-amber-500/20 shrink-0">
+          謀
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">三謀 AI 小工具管理平台</h1>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35 shrink-0">
+              ⭐ 流星街專用
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-slate-400 mt-0.5">
+            <span>作者：<strong class="text-amber-200 font-semibold">飛羽舞霜</strong></span>
+            <span class="text-slate-600">•</span>
+            <span id="headerRepoBadge" class="inline-flex items-center gap-1.5 text-slate-300">
+              <span id="ghStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+              <span id="ghStatusText">正在連接公開倉庫...</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右側操作按鈕 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="btnSyncGithub"
+          onclick="syncFromGitHub(true)"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition inline-flex items-center gap-1.5"
+          title="重新從 GitHub 公開倉庫同步最新小工具"
+        >
+          <span id="syncIcon">🔄</span>
+          <span class="hidden sm:inline">同步雲端</span>
+        </button>
+
+        <button
+          onclick="copyPublicShareLink()"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-slate-700 transition inline-flex items-center gap-1.5"
+          title="複製公開分享連結（免登入、不含 Token）"
+        >
+          <span>🔗</span>
+          <span class="hidden sm:inline">分享連結</span>
+        </button>
+
+        <!-- 管理員專屬：上傳 / 新增工具 -->
+        <button
+          id="btnOpenUpload"
+          onclick="openEditorModal()"
+          class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-lg shadow-amber-500/20 transition inline-flex items-center gap-1.5"
+        >
+          <span>＋</span>
+          <span>上傳 / 新增工具</span>
+        </button>
+
+        <button
+          id="btnAdminAuth"
+          onclick="openSettingsModal()"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/90 hover:bg-slate-700 text-amber-300 border border-amber-500/35 transition inline-flex items-center gap-1.5"
+        >
+          <span id="adminAuthIcon">🔐</span>
+          <span id="adminAuthLabel">管理員登入</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+    <!-- 戰術指揮台橫幅與統計 -->
+    <section class="glass-card rounded-2xl border border-slate-800/90 p-5 sm:p-6 shadow-2xl">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div class="space-y-2 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium">
+            <span id="modeBadgeDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="modeBadgeText">公開訪客模式 · 免登入即可使用流星街全部工具</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight">
+            三國：謀定天下 · <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-orange-400">流星街專屬 AI 軍師工具庫</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            由 <span class="text-amber-300 font-semibold">飛羽舞霜</span> 維護與更新。所有盟友皆可直接免登入開啟與使用雲端工具；管理員登入後可隨時透過 GitHub API 同時上傳前端網頁與附帶資料庫。
+          </p>
+        </div>
+
+        <!-- 數據統計卡片 -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+          <div class="rounded-xl bg-[#0b0f17]/90 border border-slate-800 px-3.5 py-3 text-center">
+            <div id="statTotal" class="text-xl sm:text-2xl font-black text-amber-300">0</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">可用工具</div>
+          </div>
+          <div class="rounded-xl bg-[#0b0f17]/90 border border-slate-800 px-3.5 py-3 text-center">
+            <div id="statCloud" class="text-xl sm:text-2xl font-black text-emerald-300">0</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">雲端同步</div>
+          </div>
+          <div class="rounded-xl bg-[#0b0f17]/90 border border-slate-800 px-3.5 py-3 text-center">
+            <div id="statDbCount" class="text-xl sm:text-2xl font-black text-violet-300">0</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">附帶資料庫</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 搜尋與分類篩選列 -->
+    <section class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <!-- 分類頁籤 -->
+      <div id="categoryTabs" class="flex flex-wrap items-center gap-2"></div>
+
+      <!-- 搜尋框 -->
+      <div class="relative w-full md:w-72 shrink-0">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm">🔍</span>
+        <input
+          id="searchInput"
+          type="text"
+          oninput="renderTools()"
+          placeholder="搜尋工具名稱、簡介或檔名..."
+          class="w-full pl-9 pr-4 py-2 rounded-xl bg-[#0f1520] border border-slate-800 focus:border-amber-400 text-sm text-white placeholder-slate-500 outline-none transition"
+        />
+      </div>
+    </section>
+
+    <!-- 工具卡片網格 -->
+    <section>
+      <div id="toolsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+
+      <!-- 空狀態 -->
+      <div id="emptyState" class="hidden glass-card rounded-2xl border border-slate-800 p-10 text-center space-y-3">
+        <div class="text-4xl">🧭</div>
+        <h3 class="text-base font-bold text-white">找不到符合條件的小工具</h3>
+        <p class="text-xs sm:text-sm text-slate-400">請嘗試更換搜尋關鍵字或切換其他分類標籤。</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="border-t border-slate-800/80 bg-[#090d14]/80 py-5 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+        <span class="text-amber-300/90 font-semibold">⭐ 流星街專用</span>
+        <span>•</span>
+        <span>三謀 AI 小工具管理平台</span>
+        <span>•</span>
+        <span>作者：<strong class="text-slate-300">飛羽舞霜</strong></span>
+      </div>
+      <div id="footerSyncInfo" class="text-slate-500 font-mono">
+        Public Repo: AriannaCoteAI/SGMDTX (suisei/tools)
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- 1. 小工具沙盒執行視窗 (Runner Modal) -->
+  <!-- ======================================================================= -->
+  <div id="runnerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4">
+    <div id="runnerContainer" class="w-full max-w-6xl h-[90vh] bg-[#0b0f17] border border-slate-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-all duration-200">
+      <!-- 頂部工具列 -->
+      <div class="px-4 py-3 bg-[#0f1520] border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="runnerIcon" class="text-xl shrink-0">🏰</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h3 id="runnerTitle" class="text-sm sm:text-base font-bold text-white truncate">小工具名稱</h3>
+              <span id="runnerVersion" class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30">v1.0</span>
+              <span id="runnerDbBadge" class="hidden px-2 py-0.5 rounded text-[10px] font-mono bg-violet-500/15 text-violet-300 border border-violet-500/30"></span>
+            </div>
+            <p class="text-[11px] text-slate-400">流星街專用 · 作者：飛羽舞霜</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button onclick="reloadRunner()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs transition" title="重新載入工具">
+            🔄 重載
+          </button>
+          <button onclick="downloadCurrentTool()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs transition" title="下載 HTML 檔案">
+            ⬇️ 下載
+          </button>
+          <button onclick="toggleRunnerFullscreen()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs transition" title="切換全螢幕">
+            ⛶ 全螢幕
+          </button>
+          <button onclick="closeRunner()" class="px-2.5 py-1.5 rounded-lg bg-red-950/70 hover:bg-red-900 text-red-200 text-xs font-bold transition">
+            ✖ 關閉
+          </button>
+        </div>
+      </div>
+
+      <!-- Iframe 沙盒區 -->
+      <div class="relative flex-1 bg-[#090d14]">
+        <div id="runnerLoading" class="hidden absolute inset-0 z-10 bg-[#090d14]/90 flex flex-col items-center justify-center gap-3">
+          <div class="w-8 h-8 border-2 border-amber-400 border-t-transparent rounded-full animate-spin"></div>
+          <p class="text-xs text-slate-300">正在載入工具與資料庫...</p>
+        </div>
+        <iframe
+          id="runnerIframe"
+          class="w-full h-full border-0 bg-white"
+          sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads allow-same-origin"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 2. 上傳 / 編輯工具視窗 (Editor Modal - 管理員專用) -->
+  <!-- ======================================================================= -->
+  <div id="editorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4">
+    <div class="w-full max-w-4xl max-h-[92vh] bg-[#0b0f17] border border-slate-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <!-- 標題列 -->
+      <div class="px-5 py-4 bg-[#0f1520] border-b border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h2 id="editorModalTitle" class="text-base sm:text-lg font-bold text-amber-300">上傳 / 新增三謀小工具</h2>
+          <p class="text-xs text-slate-400 mt-0.5">支援同時上傳前端網頁 (.html) 與附帶資料庫 (.json / .csv / .js / .txt)，自動生成工具描述並一鍵推送至 GitHub</p>
+        </div>
+        <button onclick="closeEditorModal()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition shrink-0">
+          ✖
+        </button>
+      </div>
+
+      <!-- 表單主體 -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-4">
+        <input id="editToolId" type="hidden" />
+        <input id="editToolSource" type="hidden" />
+
+        <!-- 基本資料欄位 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-300 mb-1">工具名稱 * <span class="text-emerald-400/90 font-normal">（上傳自動解析）</span></label>
+            <input id="inputToolName" type="text" placeholder="例如：三謀配將模擬器" class="w-full px-3 py-2 rounded-xl bg-[#0b0f17] border border-slate-700 focus:border-amber-400 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">工具分類 *</label>
+            <select id="inputCategory" onchange="onCategoryChange()" class="w-full px-3 py-2 rounded-xl bg-[#0b0f17] border border-slate-700 focus:border-amber-400 text-sm text-white outline-none">
+              <option value="攻城同盟">🏰 攻城同盟</option>
+              <option value="陣容配將">⚔️ 陣容配將</option>
+              <option value="開荒計算">🧮 開荒計算</option>
+              <option value="AI 輔助">🤖 AI 輔助</option>
+              <option value="資源管理">💰 資源管理</option>
+              <option value="數據查詢">📊 數據查詢</option>
+              <option value="其他工具">🛠️ 其他工具</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">圖示 Emoji</label>
+              <input id="inputIcon" type="text" value="🏰" class="w-full px-3 py-2 rounded-xl bg-[#0b0f17] border border-slate-700 focus:border-amber-400 text-sm text-center text-white outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">版本號</label>
+              <input id="inputVersion" type="text" value="v1.0" placeholder="v1.0" class="w-full px-3 py-2 rounded-xl bg-[#0b0f17] border border-slate-700 focus:border-amber-400 text-sm font-mono text-white outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">前端檔名 (.html) *</label>
+            <input id="inputFileName" type="text" placeholder="例如：team-builder.html" class="w-full px-3 py-2 rounded-xl bg-[#0b0f17] border border-slate-700 focus:border-amber-400 text-sm font-mono text-amber-200 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">GitHub Commit 訊息</label>
+            <input id="inputCommitMsg" type="text" placeholder="feat: 上傳新小工具" class="w-full px-3 py-2 rounded-xl bg-[#0b0f17] border border-slate-700 focus:border-amber-400 text-sm text-white outline-none" />
+          </div>
+        </div>
+
+        <!-- 工具簡介（自動生成） -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-medium text-slate-300">工具簡介 <span class="text-emerald-400/90 font-normal">（自動生成，可微調）</span></label>
+            <button type="button" onclick="autoDetectMetadata(true)" class="text-[11px] text-emerald-300 hover:text-emerald-200 transition">✨ 重新生成描述</button>
+          </div>
+          <input id="inputDescription" type="text" oninput="state.isManualDescription = true" placeholder="上傳網頁或資料庫後將自動分析功能並生成簡介..." class="w-full px-3 py-2 rounded-xl bg-[#0b0f17] border border-slate-700 focus:border-amber-400 text-sm text-white outline-none" />
+        </div>
+
+        <!-- 檔案拖曳上傳區（支援同時選取或拖曳 HTML + 資料庫） -->
+        <div
+          id="fileDropzone"
+          onclick="document.getElementById('htmlFileInput').click()"
+          class="border-2 border-dashed border-slate-700 hover:border-amber-500/60 rounded-xl p-4 text-center cursor-pointer bg-[#0b0f17]/60 transition"
+        >
+          <input id="htmlFileInput" type="file" accept=".html,.htm,.json,.csv,.js,.txt,.sql,.xml" multiple class="hidden" onchange="handleFileSelect(event)" />
+          <p class="text-sm text-slate-300 font-medium">📂 點擊選擇或同時拖曳 <span class="text-amber-300 font-mono">.html</span> 前端網頁與 <span class="text-violet-300 font-mono">.json / .csv / .js</span> 資料庫至此處</p>
+          <p class="text-xs text-slate-500 mt-1">自動分流前端與資料庫、自動生成工具名稱與描述，支援 UTF-8 繁體中文</p>
+        </div>
+
+        <!-- 前端程式碼編輯器 -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <label class="text-xs font-medium text-slate-300">前端網頁 HTML / CSS / JS 程式碼 *</label>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="autoDetectMetadata(true)" class="px-2.5 py-1 rounded-lg text-xs bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition">
+                ✨ 自動生成名稱與描述
+              </button>
+              <button type="button" onclick="loadStarterTemplate()" class="px-2.5 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                📄 載入空白範本
+              </button>
+              <button type="button" onclick="previewEditorCode()" class="px-2.5 py-1 rounded-lg text-xs bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">
+                👁️ 即時預覽
+              </button>
+            </div>
+          </div>
+          <textarea
+            id="inputCode"
+            rows="9"
+            spellcheck="false"
+            placeholder="<!DOCTYPE html>..."
+            class="w-full p-3.5 rounded-xl bg-[#090d14] border border-slate-700 focus:border-amber-400 font-mono text-xs leading-relaxed text-emerald-200 outline-none resize-y"
+          ></textarea>
+        </div>
+
+        <!-- 附帶資料庫 / 數據檔案區（選填） -->
+        <div class="rounded-xl bg-[#0b0f17]/80 border border-violet-500/25 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-base">🗄️</span>
+              <div>
+                <h3 class="text-xs font-bold text-violet-300">附帶資料庫 / 數據檔案（選填，與前端網頁同步上傳）</h3>
+                <p class="text-[11px] text-slate-400">支援 .json / .csv / .js / .txt，前端網頁可直接透過 <code class="text-violet-300">fetch('檔名')</code> 或 <code class="text-violet-300">window.__SANMOU_DB__</code> 讀取</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="dbFileStats" class="hidden px-2 py-0.5 rounded-md text-[11px] font-mono bg-violet-500/15 text-violet-200 border border-violet-500/30"></span>
+              <button type="button" onclick="document.getElementById('dbFileInput').click()" class="px-2.5 py-1 rounded-lg text-xs bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-500/30 transition">
+                📁 選擇資料庫檔案
+              </button>
+              <button type="button" id="btnClearDb" onclick="clearDbAttachment()" class="hidden px-2.5 py-1 rounded-lg text-xs bg-red-950/60 hover:bg-red-900/70 text-red-300 border border-red-500/30 transition">
+                ✖ 移除資料庫
+              </button>
+              <input id="dbFileInput" type="file" accept=".json,.csv,.js,.txt,.sql,.xml" class="hidden" onchange="handleDbFileSelect(event)" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-400 mb-1">資料庫檔名（與前端放同目錄）</label>
+              <input id="inputDbFileName" type="text" placeholder="例如：heroes-data.json" oninput="updateDbStatsUI()" class="w-full px-3 py-1.5 rounded-lg bg-[#090d14] border border-slate-700 focus:border-violet-400 text-xs font-mono text-violet-200 outline-none" />
+            </div>
+            <div class="sm:col-span-2 flex items-end">
+              <div id="dbFileDropzone" onclick="document.getElementById('dbFileInput').click()" class="w-full px-3 py-1.5 rounded-lg border border-dashed border-violet-500/35 hover:border-violet-400 bg-violet-950/15 text-xs text-violet-200/80 text-center cursor-pointer transition">
+                拖曳資料庫檔案 (.json / .csv / .js / .txt) 至此處，或在下方直接貼上資料內容
+              </div>
+            </div>
+          </div>
+
+          <textarea
+            id="inputDbCode"
+            rows="4"
+            spellcheck="false"
+            oninput="updateDbStatsUI()"
+            placeholder='選填：貼上 JSON / CSV / JS 資料內容，例如 [{"name":"曹操","camp":"魏"}]'
+            class="w-full p-3 rounded-xl bg-[#090d14] border border-slate-700/90 focus:border-violet-400 font-mono text-xs leading-relaxed text-violet-200 outline-none resize-y"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- 底部儲存操作列 -->
+      <div class="px-5 py-3.5 bg-[#0f1520] border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="saveToolLocally()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          💾 僅暫存本機
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeEditorModal()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+            取消
+          </button>
+          <button type="button" id="btnPushGithub" onclick="pushToolToGitHub()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-lg shadow-amber-500/20 transition inline-flex items-center gap-2">
+            <span id="pushSpinner" class="hidden w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin"></span>
+            <span id="pushBtnText">🚀 推送到 GitHub (上傳 / 更新)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 3. GitHub 公開倉庫與管理員權限設定視窗 (Settings Modal) -->
+  <!-- ======================================================================= -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="w-full max-w-lg bg-[#0b0f17] border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-[#0f1520] border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-amber-300">🔐 GitHub 倉庫與管理員設定</h2>
+          <p class="text-xs text-slate-400 mt-0.5">公開倉庫免 Token 即可讀取；輸入 PAT Token 解鎖管理員上傳權限</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">✖</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">GitHub 擁有者 (Owner)</label>
+            <input id="cfgOwner" type="text" placeholder="AriannaCoteAI" class="w-full px-3 py-2 rounded-xl bg-[#090d14] border border-slate-700 focus:border-amber-400 text-sm font-mono text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">公開倉庫名稱 (Repo)</label>
+            <input id="cfgRepo" type="text" placeholder="SGMDTX" class="w-full px-3 py-2 rounded-xl bg-[#090d14] border border-slate-700 focus:border-amber-400 text-sm font-mono text-white outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">分支 (Branch)</label>
+            <input id="cfgBranch" type="text" placeholder="main" class="w-full px-3 py-2 rounded-xl bg-[#090d14] border border-slate-700 focus:border-amber-400 text-sm font-mono text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">小工具目錄 (Folder Path)</label>
+            <input id="cfgPath" type="text" placeholder="suisei/tools" class="w-full px-3 py-2 rounded-xl bg-[#090d14] border border-slate-700 focus:border-amber-400 text-sm font-mono text-amber-200 outline-none" />
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-800">
+          <label class="block text-xs font-medium text-amber-300 mb-1">管理員 GitHub PAT Token（僅儲存在您的本機瀏覽器）</label>
+          <input id="cfgToken" type="password" placeholder="github_pat_... 或 ghp_...（訪客請留空）" class="w-full px-3 py-2 rounded-xl bg-[#090d14] border border-slate-700 focus:border-amber-400 text-sm font-mono text-white outline-none" />
+          <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+            💡 建議使用 Fine-grained PAT，僅授予此倉庫 <code class="text-slate-300">Contents: Read and write</code> 權限。清空 Token 並儲存即可登出管理員模式。
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="logoutAdminMode()" class="px-3 py-2 rounded-xl text-xs bg-red-950/60 hover:bg-red-900/70 text-red-300 border border-red-500/30 transition">
+            🚪 登出管理員
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="copyPublicShareLink()" class="px-3 py-2 rounded-xl text-xs bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
+              🔗 複製公開連結
+            </button>
+            <button type="button" onclick="saveGitHubSettings()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+              儲存並同步
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 4. 刪除確認視窗 (Delete Confirm Modal - 絕不使用瀏覽器原生 confirm) -->
+  <!-- ======================================================================= -->
+  <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md bg-[#0b0f17] border border-red-500/30 rounded-2xl shadow-2xl overflow-hidden">
+      <div class="p-5 space-y-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center text-xl">🗑️</div>
+          <div>
+            <h3 class="text-base font-bold text-white">確認移除小工具？</h3>
+            <p id="deleteTargetName" class="text-xs text-red-300 mt-0.5"></p>
+          </div>
+        </div>
+        <p id="deleteTargetDesc" class="text-xs text-slate-400 leading-relaxed"></p>
+      </div>
+      <div class="px-5 py-3.5 bg-[#0f1520] border-t border-slate-800 flex items-center justify-end gap-2">
+        <button onclick="closeDeleteModal()" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">取消</button>
+        <button id="btnConfirmDelete" onclick="confirmDeleteTool()" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white transition">確認移除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知容器 -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 全域常數、預設公開倉庫與分類對應設定
+    // =========================================================================
+    const DEFAULT_PUBLIC_REPO = {
+      owner: 'AriannaCoteAI',
+      repo: 'SGMDTX',
+      branch: 'main',
+      path: 'suisei/tools',
+      token: ''
+    };
+
+    const STORAGE_KEYS = {
+      GH_CONFIG: 'sanmou_hub_gh_config_v2',
+      LOCAL_TOOLS: 'sanmou_hub_local_tools_v2',
+      HIDDEN_DEMOS: 'sanmou_hub_hidden_demos_v2',
+      LAST_SYNC: 'sanmou_hub_last_sync_v2'
+    };
+
+    const CATEGORIES = ['全部', '攻城同盟', '陣容配將', '開荒計算', 'AI 輔助', '資源管理', '數據查詢', '其他工具'];
+
+    const CATEGORY_EMOJI_MAP = {
+      '攻城同盟': '🏰',
+      '陣容配將': '⚔️',
+      '開荒計算': '🧮',
+      'AI 輔助': '🤖',
+      '資源管理': '💰',
+      '數據查詢': '📊',
+      '其他工具': '🛠️'
+    };
+
+    const CATEGORY_KEYWORDS = [
+      { category: '攻城同盟', words: ['攻城', '集結', '同盟', '城池', '軍令', '破關', '拆遷', '器械', '指揮', 'siege'] },
+      { category: '陣容配將', words: ['陣容', '配將', '武將', '戰法', '兵種', '克制', '隊伍', '韜略', '紅度', 'hero', 'team'] },
+      { category: '開荒計算', words: ['開荒', '體力', '時間', '計算', '升級', '經驗', '體力表', 'calc', 'timer'] },
+      { category: 'AI 輔助', words: ['ai', 'gpt', 'gemini', '提示詞', 'prompt', '戰報分析', '智能', '軍師'] },
+      { category: '資源管理', words: ['資源', '屯田', '糧草', '石料', '鐵礦', '木材', '稅收', '產量', '銅幣'] },
+      { category: '數據查詢', words: ['查詢', '數據', '統計', '圖鑑', '資料庫', '排行', 'table', 'database', 'json', 'csv'] }
+    ];
+
+    // 內建唯一預設工具：流星街攻城集結生成器
+    const BUILTIN_TOOLS = [
+      {
+        id: 'builtin-siege-rally',
+        name: '流星街攻城集結生成器',
+        filename: 'siege-rally-generator.html',
+        dbFilename: '',
+        category: '攻城同盟',
+        version: 'v1.2',
+        icon: '🏰',
+        description: '一鍵生成標準格式的三謀攻城集結公告，支援座標、時間、主力與拆遷分工及群組快速複製。',
+        updatedAt: '內建工具',
+        source: 'builtin',
+        html: `<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>流星街攻城集結生成器</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body class="bg-[#0b0f17] text-slate-100 min-h-screen p-4 sm:p-6 font-sans">
+  <div class="max-w-2xl mx-auto bg-[#111827] border border-amber-500/30 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+      <div>
+        <h1 class="text-lg sm:text-xl font-black text-amber-300">🏰 流星街攻城集結生成器</h1>
+        <p class="text-xs text-slate-400 mt-0.5">流星街專用 · 作者：飛羽舞霜</p>
+      </div>
+      <span class="px-2.5 py-1 rounded-full text-xs bg-amber-500/15 text-amber-300 border border-amber-500/30">同盟指揮</span>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">目標城池 / 關口</label>
+        <input id="city" type="text" value="洛陽（九級城）" oninput="gen()" class="w-full px-3 py-2 rounded-xl bg-[#090d14] border border-slate-700 text-sm text-white outline-none focus:border-amber-400" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">城池座標</label>
+        <input id="coord" type="text" value="(688, 725)" oninput="gen()" class="w-full px-3 py-2 rounded-xl bg-[#090d14] border border-slate-700 text-sm font-mono text-amber-200 outline-none focus:border-amber-400" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">開打時間</label>
+        <input id="time" type="text" value="今晚 21:00 準時觸城" oninput="gen()" class="w-full px-3 py-2 rounded-xl bg-[#090d14] border border-slate-700 text-sm text-white outline-none focus:border-amber-400" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">集結點 / 攻城大營</label>
+        <input id="camp" type="text" value="東門大營 (692, 728)" oninput="gen()" class="w-full px-3 py-2 rounded-xl bg-[#090d14] border border-slate-700 text-sm text-white outline-none focus:border-amber-400" />
+      </div>
+    </div>
+    <div>
+      <label class="block text-xs text-slate-400 mb-1">戰術備註 / 獎懲說明</label>
+      <input id="note" type="text" value="主力先清守軍，聽到指揮倒數 3 秒再下拆遷；首佔與拆遷前三發放軍功獎勵！" oninput="gen()" class="w-full px-3 py-2 rounded-xl bg-[#090d14] border border-slate-700 text-sm text-white outline-none focus:border-amber-400" />
+    </div>
+    <div>
+      <div class="flex items-center justify-between mb-1.5">
+        <label class="text-xs font-bold text-amber-300">生成的集結公告</label>
+        <button onclick="copyText()" id="copyBtn" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">📋 一鍵複製公告</button>
+      </div>
+      <textarea id="output" rows="9" readonly class="w-full p-3.5 rounded-xl bg-[#090d14] border border-slate-700 text-sm text-emerald-200 leading-relaxed font-mono outline-none"></textarea>
+    </div>
+  </div>
+  <script>
+    function gen() {
+      const city = document.getElementById('city').value.trim();
+      const coord = document.getElementById('coord').value.trim();
+      const time = document.getElementById('time').value.trim();
+      const camp = document.getElementById('camp').value.trim();
+      const note = document.getElementById('note').value.trim();
+      document.getElementById('output').value =
+        '【⭐ 流星街攻城軍令 ⭐】\\n' +
+        '━━━━━━━━━━━━━━━\\n' +
+        '🏰 目標城池：' + city + ' ' + coord + '\\n' +
+        '⏰ 總攻時間：' + time + '\\n' +
+        '🚩 集結位置：' + camp + '\\n' +
+        '⚔️ 兵種分工：主力隊提前 10 分鐘到位，拆遷隊聽令齊發\\n' +
+        '📌 戰術備註：' + note + '\\n' +
+        '━━━━━━━━━━━━━━━\\n' +
+        '流星街兄弟全員出動，旗開得勝！';
+    }
+    function copyText() {
+      const el = document.getElementById('output');
+      el.select();
+      document.execCommand('copy');
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = '✅ 已複製！';
+      setTimeout(() => btn.textContent = '📋 一鍵複製公告', 1500);
+    }
+    gen();
+  <\/script>
+</body>
+</html>`
+      }
+    ];
+
+    const state = {
+      activeCategory: '全部',
+      ghConfig: null,
+      githubTools: [],
+      localTools: [],
+      hiddenDemoIds: [],
+      currentRunningTool: null,
+      pendingDeleteTool: null,
+      isFullscreen: false,
+      isManualDescription: false
+    };
+
+    // =========================================================================
+    // 2. 工具函式（防 XSS、UTF-8 Base64、剪貼簿複製、Toast 通知）
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatNow() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function getCleanPath(pathStr) {
+      return String(pathStr || 'suisei/tools').trim().replace(/^\/+|\/+$/g, '') || 'suisei/tools';
+    }
+
+    function normalizeCategory(cat) {
+      return CATEGORY_EMOJI_MAP[cat] ? cat : '其他工具';
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToUtf8(b64) {
+      const binary = atob((b64 || '').replace(/\n/g, ''));
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+
+    function copyToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colorMap = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        error: 'bg-red-950/95 border-red-500/50 text-red-200',
+        warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+        info: 'bg-slate-900/95 border-slate-600 text-slate-200'
+      };
+      const iconMap = { success: '✅', error: '❌', warning: '⚠️', info: '💡' };
+
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm flex items-start gap-2.5 backdrop-blur-md transition-all duration-200 ${colorMap[type] || colorMap.info}`;
+      el.innerHTML = `<span class="shrink-0 mt-0.5">${iconMap[type] || '💡'}</span><span class="leading-relaxed">${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 220);
+      }, 3600);
+    }
+
+    // =========================================================================
+    // 3. 公開倉庫設定解析與管理員權限判斷
+    // =========================================================================
+    function resolveInitialConfig() {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.GH_CONFIG) || '{}') || {};
+      } catch (_) {
+        saved = {};
+      }
+
+      // 自動修正先前可能快取的舊路徑 suisei -> suisei/tools
+      if (saved.path === 'suisei') {
+        saved.path = 'suisei/tools';
+      }
+
+      // 解析網址參數 (?owner=...&repo=...&branch=...&path=...)
+      const params = new URLSearchParams(window.location.search);
+      const urlConfig = {
+        owner: params.get('owner') || '',
+        repo: params.get('repo') || '',
+        branch: params.get('branch') || '',
+        path: params.get('path') || ''
+      };
+
+      // GitHub Pages 自動偵測 (例如 ariannacoteai.github.io/SGMDTX/...)
+      let pagesOwner = '';
+      let pagesRepo = '';
+      const currentHostname = window.location.hostname || '';
+      if (currentHostname.endsWith('.github.io')) {
+        pagesOwner = currentHostname.replace('.github.io', '');
+        const segs = window.location.pathname.split('/').filter(Boolean);
+        if (segs.length > 0) pagesRepo = segs[0];
+      }
+
+      return {
+        owner: urlConfig.owner || saved.owner || pagesOwner || DEFAULT_PUBLIC_REPO.owner,
+        repo: urlConfig.repo || saved.repo || pagesRepo || DEFAULT_PUBLIC_REPO.repo,
+        branch: urlConfig.branch || saved.branch || DEFAULT_PUBLIC_REPO.branch,
+        path: getCleanPath(urlConfig.path || saved.path || DEFAULT_PUBLIC_REPO.path),
+        token: saved.token || ''
+      };
+    }
+
+    function hasPublicRepo() {
+      return !!(state.ghConfig && state.ghConfig.owner && state.ghConfig.repo);
+    }
+
+    function isAdminMode() {
+      return !!(hasPublicRepo() && state.ghConfig.token && state.ghConfig.token.trim().length > 0);
+    }
+
+    function updateAuthUI() {
+      const admin = isAdminMode();
+      const uploadBtn = document.getElementById('btnOpenUpload');
+      const authIcon = document.getElementById('adminAuthIcon');
+      const authLabel = document.getElementById('adminAuthLabel');
+      const modeDot = document.getElementById('modeBadgeDot');
+      const modeText = document.getElementById('modeBadgeText');
+      const footerInfo = document.getElementById('footerSyncInfo');
+
+      if (admin) {
+        uploadBtn.classList.remove('hidden');
+        authIcon.textContent = '👑';
+        authLabel.textContent = '管理員已登入';
+        modeDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
+        modeText.textContent = '管理員模式（飛羽舞霜）· 已解鎖 GitHub 上傳、更新與資料庫管理';
+      } else {
+        uploadBtn.classList.add('hidden');
+        authIcon.textContent = '🔐';
+        authLabel.textContent = '管理員登入';
+        modeDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+        modeText.textContent = '公開訪客模式 · 免登入即可使用流星街全部工具';
+      }
+
+      if (hasPublicRepo()) {
+        footerInfo.textContent = `Public Repo: ${state.ghConfig.owner}/${state.ghConfig.repo} (${state.ghConfig.path})`;
+      }
+    }
+
+    function updateGitHubStatusUI(connected, syncTime = '') {
+      const dot = document.getElementById('ghStatusDot');
+      const text = document.getElementById('ghStatusText');
+      if (!hasPublicRepo()) {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        text.textContent = '未設定公開倉庫';
+        return;
+      }
+      if (connected) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]';
+        text.textContent = `${state.ghConfig.owner}/${state.ghConfig.repo} · 已同步${syncTime ? ` (${syncTime.slice(11)})` : ''}`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        text.textContent = `${state.ghConfig.owner}/${state.ghConfig.repo} · 離線 / 尚未建立清單`;
+      }
+    }
+
+    function copyPublicShareLink() {
+      if (!hasPublicRepo()) {
+        showToast('請先設定公開倉庫資訊', 'warning');
+        return;
+      }
+      const base = `${window.location.origin}${window.location.pathname}`;
+      const params = new URLSearchParams({
+        owner: state.ghConfig.owner,
+        repo: state.ghConfig.repo,
+        branch: state.ghConfig.branch,
+        path: state.ghConfig.path
+      });
+      const shareUrl = `${base}?${params.toString()}`;
+      copyToClipboard(shareUrl);
+      showToast('已複製安全公開分享連結（不含 Token），可直接貼到流星街群組！', 'success');
+    }
+
+    // =========================================================================
+    // 4. 分類與 Emoji 同步 + 智慧解析工具名稱、資料庫摘要與自動描述生成
+    // =========================================================================
+    function onCategoryChange() {
+      const cat = document.getElementById('inputCategory').value;
+      const emoji = CATEGORY_EMOJI_MAP[cat] || '🛠️';
+      const iconInput = document.getElementById('inputIcon');
+      iconInput.value = emoji;
+      iconInput.classList.add('ring-2', 'ring-amber-400/60');
+      setTimeout(() => iconInput.classList.remove('ring-2', 'ring-amber-400/60'), 450);
+    }
+
+    // 分析附帶資料庫格式與筆數，供介面顯示與自動描述使用
+    function analyzeDatabaseMeta(dbContent = '', dbFilename = '') {
+      const text = (dbContent || '').trim();
+      if (!text) return null;
+
+      const ext = (dbFilename.split('.').pop() || '').toLowerCase();
+      const kb = (new Blob([text]).size / 1024).toFixed(1);
+
+      if (ext === 'json' || text.startsWith('{') || text.startsWith('[')) {
+        try {
+          const parsed = JSON.parse(text);
+          if (Array.isArray(parsed)) {
+            return { type: 'JSON', count: parsed.length, unit: '筆資料', kb, summary: `內建 ${parsed.length} 筆 JSON 資料` };
+          }
+          if (parsed && typeof parsed === 'object') {
+            const keys = Object.keys(parsed);
+            const firstArrayKey = keys.find(k => Array.isArray(parsed[k]));
+            if (firstArrayKey) {
+              const len = parsed[firstArrayKey].length;
+              return { type: 'JSON', count: len, unit: '筆資料', kb, summary: `內建 ${len} 筆 JSON 資料` };
+            }
+            return { type: 'JSON', count: keys.length, unit: '項設定', kb, summary: `內建 ${keys.length} 項 JSON 結構資料` };
+          }
+        } catch (_) {}
+      }
+
+      if (ext === 'csv') {
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+        const rows = Math.max(0, lines.length - 1);
+        return { type: 'CSV', count: rows, unit: '列資料', kb, summary: `內建 ${rows} 列 CSV 數據表` };
+      }
+
+      const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0).length;
+      const label = ext ? ext.toUpperCase() : 'DATA';
+      return { type: label, count: lines, unit: '行', kb, summary: `搭配 ${dbFilename || label} 資料庫（${lines} 行）` };
+    }
+
+    function updateDbStatsUI() {
+      const dbContent = document.getElementById('inputDbCode').value;
+      const dbFilename = document.getElementById('inputDbFileName').value.trim();
+      const badge = document.getElementById('dbFileStats');
+      const clearBtn = document.getElementById('btnClearDb');
+
+      if (!dbContent.trim() && !dbFilename) {
+        badge.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        return;
+      }
+
+      clearBtn.classList.remove('hidden');
+      const meta = analyzeDatabaseMeta(dbContent, dbFilename);
+      if (meta) {
+        badge.textContent = `${meta.type} · ${meta.count} ${meta.unit} · ${meta.kb} KB`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // 從 HTML 程式碼與附帶資料庫自動解析工具名稱、智慧描述、推薦分類與同步 Emoji
+    function parseHtmlMetadata(htmlString, fallbackFileName = '', dbContent = '', dbFilename = '') {
+      let title = '';
+      let metaDesc = '';
+      let firstParagraph = '';
+      let bodyText = '';
+      const detectedFeatures = [];
+
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(htmlString, 'text/html');
+
+        const rawTitle = (doc.querySelector('title')?.textContent || '').trim();
+        const rawH1 = (doc.querySelector('h1')?.textContent || '').trim();
+        const rawH2 = (doc.querySelector('h2')?.textContent || '').trim();
+        title = (rawTitle || rawH1 || rawH2)
+          .replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\s]+/gu, '')
+          .replace(/\s*[|｜\-–—]\s*流星街專用.*$/i, '')
+          .trim();
+
+        metaDesc = (doc.querySelector('meta[name="description"]')?.getAttribute('content') || '').trim();
+        const candidates = Array.from(doc.querySelectorAll('p, .subtitle, .desc, .description'));
+        for (const el of candidates) {
+          const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+          if (txt.length >= 12 && txt.length <= 140 && !txt.includes('流星街專用') && txt !== title) {
+            firstParagraph = txt;
+            break;
+          }
+        }
+
+        const interactiveText = Array.from(doc.querySelectorAll('button, input, select, label, th'))
+          .map(el => (el.textContent || el.getAttribute('placeholder') || '').trim())
+          .join(' ');
+        const fullScan = `${title} ${interactiveText}`.toLowerCase();
+
+        if (/計算|換算|試算|calc/.test(fullScan)) detectedFeatures.push('快速計算');
+        if (/搜尋|查詢|篩選|filter|search/.test(fullScan)) detectedFeatures.push('條件篩選查詢');
+        if (/複製|copy/.test(fullScan)) detectedFeatures.push('一鍵複製');
+        if (/匯出|下載|export|download|csv|json/.test(fullScan)) detectedFeatures.push('資料匯出');
+        if (/匯入|上傳|import|upload/.test(fullScan)) detectedFeatures.push('檔案匯入');
+        if (/生成|產生|產出|generate/.test(fullScan)) detectedFeatures.push('自動生成');
+        if (doc.querySelector('table')) detectedFeatures.push('表格統計');
+        if (doc.querySelector('canvas, svg.chart')) detectedFeatures.push('視覺化圖表');
+
+        const cloneBody = doc.body ? doc.body.cloneNode(true) : null;
+        if (cloneBody) {
+          cloneBody.querySelectorAll('script, style').forEach(n => n.remove());
+          bodyText = (cloneBody.textContent || '').replace(/\s+/g, ' ').trim();
+        }
+      } catch (err) {
+        console.warn('HTML 解析略過:', err);
+      }
+
+      if (!title && fallbackFileName) {
+        title = fallbackFileName.replace(/\.html?$/i, '').replace(/[-_]+/g, ' ').trim();
+      }
+
+      const combined = `${title} ${metaDesc} ${firstParagraph} ${fallbackFileName} ${dbFilename} ${bodyText.slice(0, 450)}`.toLowerCase();
+      let detectedCategory = '其他工具';
+      let bestScore = 0;
+      for (const rule of CATEGORY_KEYWORDS) {
+        let score = 0;
+        for (const w of rule.words) {
+          if (combined.includes(w.toLowerCase())) score += 1;
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          detectedCategory = rule.category;
+        }
+      }
+
+      const dbMeta = analyzeDatabaseMeta(dbContent, dbFilename);
+      let description = '';
+
+      if (metaDesc && metaDesc.length >= 10) {
+        description = metaDesc;
+        if (dbMeta && !description.includes('資料') && !description.includes(dbFilename)) {
+          description = `${description.replace(/[。.]$/, '')}（${dbMeta.summary}）。`;
+        }
+      } else if (firstParagraph && firstParagraph.length >= 14) {
+        description = firstParagraph;
+        if (dbMeta && !description.includes('資料')) {
+          description = `${description.replace(/[。.]$/, '')}，${dbMeta.summary}。`;
+        }
+      } else {
+        const featList = [...new Set(detectedFeatures)].slice(0, 3);
+        const featText = featList.length > 0 ? `，支援${featList.join('、')}` : '';
+        const dbText = dbMeta ? `，並整合 ${dbFilename || dbMeta.type}（${dbMeta.summary}）` : '';
+        if (title) {
+          description = `流星街專用三謀${detectedCategory}工具「${title}」${featText}${dbText}，即開即用。`;
+        } else {
+          description = `流星街專用三謀${detectedCategory}小工具${featText}${dbText}。`;
+        }
+      }
+
+      if (description.length > 130) {
+        description = description.slice(0, 128) + '...';
+      }
+
+      return {
+        name: title,
+        description,
+        category: detectedCategory,
+        icon: CATEGORY_EMOJI_MAP[detectedCategory] || '🛠️'
+      };
+    }
+
+    function autoDetectMetadata(forceOverwrite = false) {
+      const code = document.getElementById('inputCode').value.trim();
+      const fileName = document.getElementById('inputFileName').value.trim();
+      const dbContent = document.getElementById('inputDbCode').value.trim();
+      const dbFileName = document.getElementById('inputDbFileName').value.trim();
+
+      if (!code && !dbContent) {
+        if (forceOverwrite) showToast('請先上傳檔案或貼上 HTML 程式碼', 'warning');
+        return;
+      }
+
+      const meta = parseHtmlMetadata(code, fileName, dbContent, dbFileName);
+      const nameInput = document.getElementById('inputToolName');
+      const descInput = document.getElementById('inputDescription');
+      const catSelect = document.getElementById('inputCategory');
+      const iconInput = document.getElementById('inputIcon');
+
+      if (meta.name && (forceOverwrite || !nameInput.value.trim())) {
+        nameInput.value = meta.name;
+      }
+      if (meta.description && (forceOverwrite || !descInput.value.trim() || !state.isManualDescription)) {
+        descInput.value = meta.description;
+        if (forceOverwrite) state.isManualDescription = false;
+      }
+      if (meta.category && (forceOverwrite || !document.getElementById('editToolId').value)) {
+        catSelect.value = meta.category;
+        iconInput.value = meta.icon;
+      }
+
+      if (forceOverwrite) {
+        showToast(`已自動生成名稱與描述，並同步圖示 (${meta.icon} ${meta.category})`, 'success');
+      }
+    }
+
+    // =========================================================================
+    // 5. GitHub API 讀寫層（公開模式免 Token 走 raw.githubusercontent.com）
+    // =========================================================================
+    function ghHeaders(requireAuth = false) {
+      const headers = {
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
+      };
+      if (state.ghConfig?.token) {
+        headers['Authorization'] = `Bearer ${state.ghConfig.token.trim()}`;
+      } else if (requireAuth) {
+        throw new Error('需要管理員 PAT Token');
+      }
+      return headers;
+    }
+
+    // 讀取單一檔案：useApi=false 時優先走 raw.githubusercontent.com（公開倉庫免 Token、無 API 限流）
+    async function ghGetFile(filePath, useApi = false) {
+      const { owner, repo, branch } = state.ghConfig;
+      const encodedPath = filePath.split('/').map(encodeURIComponent).join('/');
+
+      if (!useApi && !isAdminMode()) {
+        const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodeURIComponent(branch)}/${encodedPath}?t=${Date.now()}`;
+        const res = await fetch(rawUrl);
+        if (res.status === 404) return null;
+        if (!res.ok) throw new Error(`無法讀取公開檔案 (${res.status})`);
+        return { content: await res.text(), sha: null };
+      }
+
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`;
+      const res = await fetch(apiUrl, { headers: ghHeaders(false) });
+      if (res.status === 404) return null;
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || `GitHub API 讀取失敗 (${res.status})`);
+      }
+      const data = await res.json();
+      return {
+        content: data.content ? base64ToUtf8(data.content) : '',
+        sha: data.sha
+      };
+    }
+
+    // 寫入或更新單一檔案（自動取得最新 SHA 避免衝突）
+    async function ghPutFile(filePath, contentText, commitMessage) {
+      const { owner, repo, branch } = state.ghConfig;
+      const encodedPath = filePath.split('/').map(encodeURIComponent).join('/');
+      const existing = await ghGetFile(filePath, true);
+
+      const body = {
+        message: commitMessage,
+        content: utf8ToBase64(contentText),
+        branch
+      };
+      if (existing && existing.sha) {
+        body.sha = existing.sha;
+      }
+
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
+      const res = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: { ...ghHeaders(true), 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || `推送失敗 (${res.status})`);
+      }
+      return await res.json();
+    }
+
+    // 刪除單一檔案
+    async function ghDeleteFile(filePath, commitMessage) {
+      const { owner, repo, branch } = state.ghConfig;
+      const encodedPath = filePath.split('/').map(encodeURIComponent).join('/');
+      const existing = await ghGetFile(filePath, true);
+      if (!existing || !existing.sha) return;
+
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
+      const res = await fetch(apiUrl, {
+        method: 'DELETE',
+        headers: { ...ghHeaders(true), 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: commitMessage,
+          sha: existing.sha,
+          branch
+        })
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || `刪除失敗 (${res.status})`);
+      }
+    }
+
+    // 從 GitHub 同步工具清單（公開模式免 Token 直接讀取 manifest.json，若無則嘗試掃描目錄）
+    async function syncFromGitHub(showFeedback = false) {
+      if (!hasPublicRepo()) return;
+
+      const syncIcon = document.getElementById('syncIcon');
+      syncIcon.classList.add('animate-spin');
+
+      try {
+        const folder = getCleanPath(state.ghConfig.path);
+        const manifestFile = await ghGetFile(`${folder}/manifest.json`, false);
+        let loadedTools = [];
+
+        if (manifestFile && manifestFile.content) {
+          const parsed = JSON.parse(manifestFile.content);
+          const list = Array.isArray(parsed) ? parsed : (parsed.tools || []);
+          loadedTools = list.map(item => {
+            const cat = normalizeCategory(item.category);
+            return {
+              id: item.id || `gh-${item.filename}`,
+              name: item.name || item.filename,
+              filename: item.filename,
+              dbFilename: item.dbFilename || '',
+              category: cat,
+              version: item.version || 'v1.0',
+              icon: item.icon || CATEGORY_EMOJI_MAP[cat] || '🛠️',
+              description: item.description || '從 GitHub 雲端同步的三謀小工具',
+              updatedAt: item.updatedAt || formatNow(),
+              source: 'github',
+              html: item.html || null,
+              dbContent: item.dbContent || null
+            };
+          });
+        } else {
+          // 若尚未建立 manifest.json，嘗試掃描目錄底下的 .html 檔案
+          const { owner, repo, branch } = state.ghConfig;
+          const dirUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${folder.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(branch)}`;
+          const res = await fetch(dirUrl, { headers: ghHeaders(false) });
+          if (res.ok) {
+            const items = await res.json();
+            if (Array.isArray(items)) {
+              loadedTools = items
+                .filter(f => f.type === 'file' && /\.html?$/i.test(f.name))
+                .map(f => ({
+                  id: `gh-${f.name}`,
+                  name: f.name.replace(/\.html?$/i, ''),
+                  filename: f.name,
+                  dbFilename: '',
+                  category: '其他工具',
+                  version: 'v1.0',
+                  icon: '🛠️',
+                  description: `從 ${folder}/${f.name} 載入的三謀小工具`,
+                  updatedAt: formatNow(),
+                  source: 'github',
+                  html: null,
+                  dbContent: null
+                }));
+            }
+          }
+        }
+
+        state.githubTools = loadedTools;
+        const now = formatNow();
+        localStorage.setItem(STORAGE_KEYS.LAST_SYNC, now);
+        updateGitHubStatusUI(true, now);
+        renderTools();
+
+        if (showFeedback) {
+          showToast(`已從 GitHub 同步 ${loadedTools.length} 個雲端小工具`, 'success');
+        }
+      } catch (err) {
+        console.warn('GitHub Sync Warning:', err);
+        updateGitHubStatusUI(false);
+        if (showFeedback) {
+          showToast(`雲端同步提示：${err.message}`, 'warning');
+        }
+      } finally {
+        syncIcon.classList.remove('animate-spin');
+      }
+    }
+
+    // 確保工具具有 HTML 內容（公開模式免 Token 也能即時從 raw.githubusercontent.com 抓取）
+    async function ensureToolHtml(tool) {
+      if (tool.html) return tool.html;
+      if (tool.source === 'github' && hasPublicRepo()) {
+        const folder = getCleanPath(state.ghConfig.path);
+        const file = await ghGetFile(`${folder}/${tool.filename}`, false);
+        if (!file) throw new Error(`找不到雲端檔案：${folder}/${tool.filename}`);
+        tool.html = file.content;
+        return tool.html;
+      }
+      throw new Error('無法取得此工具的程式碼內容');
+    }
+
+    // 確保附帶資料庫內容已載入（公開模式免 Token 讀取）
+    async function ensureToolDb(tool) {
+      if (!tool.dbFilename) return null;
+      if (tool.dbContent !== null && tool.dbContent !== undefined) return tool.dbContent;
+      if (tool.source === 'github' && hasPublicRepo()) {
+        const folder = getCleanPath(state.ghConfig.path);
+        const file = await ghGetFile(`${folder}/${tool.dbFilename}`, false);
+        if (file && typeof file.content === 'string') {
+          tool.dbContent = file.content;
+          return tool.dbContent;
+        }
+      }
+      return null;
+    }
+
+    // 將附帶資料庫注入沙盒 HTML：攔截 fetch/XHR 並提供 window.__SANMOU_DB__，讓 srcdoc 內的前端網頁無縫讀取資料庫
+    function buildSandboxedHtml(rawHtml, dbContent = '', dbFilename = '') {
+      if (!dbContent || !dbFilename) return rawHtml;
+
+      const ext = (dbFilename.split('.').pop() || '').toLowerCase();
+      const mimeMap = {
+        json: 'application/json; charset=utf-8',
+        csv: 'text/csv; charset=utf-8',
+        js: 'application/javascript; charset=utf-8',
+        xml: 'application/xml; charset=utf-8',
+        txt: 'text/plain; charset=utf-8'
+      };
+      const contentType = mimeMap[ext] || 'text/plain; charset=utf-8';
+      const safeRawJson = JSON.stringify(dbContent).replace(/<\/script/gi, '<\\/script');
+      const safeNameJson = JSON.stringify(dbFilename);
+      const safeMimeJson = JSON.stringify(contentType);
+
+      const bridgeScript = `<script>
+(function(){
+  var __dbName = ${safeNameJson};
+  var __dbRaw = ${safeRawJson};
+  var __dbMime = ${safeMimeJson};
+  window.__SANMOU_DB_FILENAME__ = __dbName;
+  window.__SANMOU_DB_RAW__ = __dbRaw;
+  try {
+    window.__SANMOU_DB__ = (__dbMime.indexOf('json') !== -1 || __dbRaw.trim().startsWith('{') || __dbRaw.trim().startsWith('['))
+      ? JSON.parse(__dbRaw)
+      : __dbRaw;
+  } catch (e) {
+    window.__SANMOU_DB__ = __dbRaw;
+  }
+  function __matchDbUrl(inputUrl) {
+    if (!inputUrl) return false;
+    var clean = String(inputUrl).split('?')[0].split('#')[0];
+    return clean === __dbName || clean === './' + __dbName || clean === '/' + __dbName || clean.endsWith('/' + __dbName);
+  }
+  if (typeof window.fetch === 'function') {
+    var __origFetch = window.fetch.bind(window);
+    window.fetch = function(resource, init) {
+      var url = typeof resource === 'string' ? resource : (resource && resource.url);
+      if (__matchDbUrl(url)) {
+        return Promise.resolve(new Response(__dbRaw, { status: 200, headers: { 'Content-Type': __dbMime } }));
+      }
+      return __origFetch(resource, init);
+    };
+  }
+  if (typeof window.XMLHttpRequest === 'function') {
+    var __origOpen = XMLHttpRequest.prototype.open;
+    var __origSend = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.open = function(method, url) {
+      this.__sanmouMatchDb = __matchDbUrl(url);
+      return __origOpen.apply(this, arguments);
+    };
+    XMLHttpRequest.prototype.send = function() {
+      if (this.__sanmouMatchDb) {
+        var xhr = this;
+        setTimeout(function() {
+          Object.defineProperty(xhr, 'readyState', { value: 4 });
+          Object.defineProperty(xhr, 'status', { value: 200 });
+          Object.defineProperty(xhr, 'responseText', { value: __dbRaw });
+          Object.defineProperty(xhr, 'response', { value: __dbRaw });
+          if (typeof xhr.onreadystatechange === 'function') xhr.onreadystatechange();
+          if (typeof xhr.onload === 'function') xhr.onload();
+        }, 0);
+        return;
+      }
+      return __origSend.apply(this, arguments);
+    };
+  }
+})();
+<\/script>`;
+
+      let processedHtml = rawHtml;
+      if (ext === 'js') {
+        const escapedName = dbFilename.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const scriptTagRegex = new RegExp(`<script[^>]+src=["'][^"']*${escapedName}["'][^>]*>\\s*<\\/script>`, 'gi');
+        const inlineJs = `<script>\n${dbContent.replace(/<\/script/gi, '<\\/script')}\n<\/script>`;
+        processedHtml = processedHtml.replace(scriptTagRegex, inlineJs);
+      }
+
+      if (/<head[^>]*>/i.test(processedHtml)) {
+        return processedHtml.replace(/<head[^>]*>/i, (match) => `${match}\n${bridgeScript}`);
+      }
+      return `${bridgeScript}\n${processedHtml}`;
+    }
+
+    // =========================================================================
+    // 6. 首頁資料整合、分類頁籤與工具卡片渲染
+    // =========================================================================
+    function getMergedTools() {
+      const map = new Map();
+      // 1. 內建預設工具（未被隱藏者）
+      for (const t of BUILTIN_TOOLS) {
+        if (!state.hiddenDemoIds.includes(t.id)) {
+          map.set(t.filename, t);
+        }
+      }
+      // 2. 本地暫存工具
+      for (const t of state.localTools) {
+        map.set(t.filename, t);
+      }
+      // 3. GitHub 雲端工具（最高優先權）
+      for (const t of state.githubTools) {
+        map.set(t.filename, t);
+      }
+      return Array.from(map.values());
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById('categoryTabs');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = state.activeCategory === cat;
+        const emoji = cat === '全部' ? '✨' : (CATEGORY_EMOJI_MAP[cat] || '🛠️');
+        return `
+          <button
+            onclick="selectCategory('${cat}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
+              active
+                ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-sm shadow-amber-500/10'
+                : 'bg-[#0f1520] text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200'
+            }"
+          >
+            ${emoji} ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      state.activeCategory = cat;
+      renderCategoryTabs();
+      renderTools();
+    }
+
+    function renderTools() {
+      const allTools = getMergedTools();
+      const keyword = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const admin = isAdminMode();
+
+      // 更新統計數據
+      document.getElementById('statTotal').textContent = allTools.length;
+      document.getElementById('statCloud').textContent = state.githubTools.length;
+      document.getElementById('statDbCount').textContent = allTools.filter(t => !!t.dbFilename).length;
+
+      const filtered = allTools.filter(tool => {
+        const cat = normalizeCategory(tool.category);
+        const matchCat = state.activeCategory === '全部' || cat === state.activeCategory;
+        const matchKw = !keyword ||
+          (tool.name || '').toLowerCase().includes(keyword) ||
+          (tool.description || '').toLowerCase().includes(keyword) ||
+          (tool.filename || '').toLowerCase().includes(keyword) ||
+          (tool.dbFilename || '').toLowerCase().includes(keyword);
+        return matchCat && matchKw;
+      });
+
+      const grid = document.getElementById('toolsGrid');
+      const empty = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(tool => {
+        const cat = normalizeCategory(tool.category);
+        const icon = tool.icon || CATEGORY_EMOJI_MAP[cat] || '🛠️';
+        let sourceBadge = '';
+        if (tool.source === 'github') {
+          sourceBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">☁️ 雲端</span>`;
+        } else if (tool.source === 'local') {
+          sourceBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] bg-sky-500/15 text-sky-300 border border-sky-500/30">💾 本機</span>`;
+        } else {
+          sourceBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] bg-amber-500/10 text-amber-200 border border-amber-500/25">⭐ 內建</span>`;
+        }
+
+        const canManage = admin || tool.source === 'local';
+
+        return `
+          <article class="glass-card rounded-2xl border border-slate-800/90 hover:border-amber-500/45 p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5 shadow-lg">
+            <div class="space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center justify-center text-2xl shrink-0">
+                  ${escapeHtml(icon)}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h3 class="text-base font-bold text-white leading-snug truncate" title="${escapeHtml(tool.name)}">${escapeHtml(tool.name)}</h3>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] bg-slate-800/90 text-slate-300 border border-slate-700">${escapeHtml(cat)}</span>
+                    <span class="px-1.5 py-0.5 rounded-md text-[11px] font-mono bg-amber-500/10 text-amber-300 border border-amber-500/25">${escapeHtml(tool.version || 'v1.0')}</span>
+                    ${sourceBadge}
+                    ${tool.dbFilename ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono bg-violet-500/15 text-violet-300 border border-violet-500/30" title="附帶資料庫：${escapeHtml(tool.dbFilename)}">🗄️ ${escapeHtml(tool.dbFilename)}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <p class="text-xs sm:text-sm text-slate-400 leading-relaxed line-clamp-3">
+                ${escapeHtml(tool.description || '流星街專用三謀小工具，即開即用。')}
+              </p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800/80 space-y-2.5">
+              <div class="flex items-center justify-between text-[11px] text-slate-500">
+                <span class="font-mono truncate max-w-[60%]" title="${escapeHtml(tool.filename)}">📄 ${escapeHtml(tool.filename)}</span>
+                <span>${escapeHtml(tool.updatedAt || '')}</span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button
+                  onclick="launchToolById('${escapeHtml(tool.id)}')"
+                  class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs sm:text-sm transition shadow-md shadow-amber-500/15"
+                >
+                  ▶ 啟動工具
+                </button>
+                ${canManage ? `
+                  <button
+                    onclick="openEditorById('${escapeHtml(tool.id)}')"
+                    class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition"
+                    title="編輯或更新此工具"
+                  >
+                    ✏️
+                  </button>
+                  <button
+                    onclick="promptDeleteTool('${escapeHtml(tool.id)}')"
+                    class="py-2 px-3 rounded-xl bg-red-950/60 hover:bg-red-900/70 text-red-300 border border-red-500/30 text-xs font-medium transition"
+                    title="移除此工具"
+                  >
+                    🗑️
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. 沙盒執行視窗邏輯 (Runner Modal)
+    // =========================================================================
+    async function launchToolById(id) {
+      const tool = getMergedTools().find(t => t.id === id);
+      if (!tool) return;
+      await openRunnerWithTool(tool);
+    }
+
+    async function openRunnerWithTool(tool) {
+      state.currentRunningTool = tool;
+      const modal = document.getElementById('runnerModal');
+      const iframe = document.getElementById('runnerIframe');
+      const loading = document.getElementById('runnerLoading');
+      const dbBadge = document.getElementById('runnerDbBadge');
+
+      document.getElementById('runnerIcon').textContent = tool.icon || CATEGORY_EMOJI_MAP[normalizeCategory(tool.category)] || '🛠️';
+      document.getElementById('runnerTitle').textContent = tool.name;
+      document.getElementById('runnerVersion').textContent = tool.version || 'v1.0';
+
+      if (tool.dbFilename) {
+        dbBadge.textContent = `🗄️ ${tool.dbFilename}`;
+        dbBadge.classList.remove('hidden');
+      } else {
+        dbBadge.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      loading.classList.remove('hidden');
+      iframe.srcdoc = '';
+
+      try {
+        const html = await ensureToolHtml(tool);
+        const dbContent = tool.dbFilename ? await ensureToolDb(tool) : '';
+        iframe.srcdoc = buildSandboxedHtml(html, dbContent || '', tool.dbFilename || '');
+      } catch (err) {
+        iframe.srcdoc = `<div style="background:#0b0f17;color:#fca5a5;padding:32px;font-family:sans-serif;text-align:center;">
+          <h3 style="margin-bottom:8px;">⚠️ 工具載入失敗</h3>
+          <p style="font-size:14px;color:#cbd5e1;">${escapeHtml(err.message)}</p>
+        </div>`;
+        showToast(err.message, 'error');
+      } finally {
+        loading.classList.add('hidden');
+      }
+    }
+
+    function reloadRunner() {
+      if (!state.currentRunningTool) return;
+      const iframe = document.getElementById('runnerIframe');
+      const html = state.currentRunningTool.html || '';
+      const dbContent = state.currentRunningTool.dbContent || '';
+      const dbFilename = state.currentRunningTool.dbFilename || '';
+      iframe.srcdoc = '';
+      setTimeout(() => { iframe.srcdoc = buildSandboxedHtml(html, dbContent, dbFilename); }, 40);
+    }
+
+    function toggleRunnerFullscreen() {
+      const box = document.getElementById('runnerContainer');
+      state.isFullscreen = !state.isFullscreen;
+      if (state.isFullscreen) {
+        box.classList.remove('max-w-6xl', 'h-[90vh]', 'rounded-2xl');
+        box.classList.add('max-w-none', 'h-screen', 'rounded-none');
+      } else {
+        box.classList.add('max-w-6xl', 'h-[90vh]', 'rounded-2xl');
+        box.classList.remove('max-w-none', 'h-screen', 'rounded-none');
+      }
+    }
+
+    function downloadCurrentTool() {
+      const tool = state.currentRunningTool;
+      if (!tool || !tool.html) return;
+      const blob = new Blob([tool.html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = tool.filename || 'sanmou-tool.html';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`已下載 ${a.download}`, 'success');
+    }
+
+    function closeRunner() {
+      const modal = document.getElementById('runnerModal');
+      document.getElementById('runnerIframe').srcdoc = '';
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.currentRunningTool = null;
+    }
+
+    // =========================================================================
+    // 8. 上傳 / 編輯工具視窗邏輯 (Editor Modal)
+    // =========================================================================
+    function openEditorModal(tool = null) {
+      const modal = document.getElementById('editorModal');
+      const titleEl = document.getElementById('editorModalTitle');
+
+      if (tool) {
+        const cat = normalizeCategory(tool.category);
+        state.isManualDescription = true;
+        titleEl.textContent = `編輯 / 更新工具：${tool.name}`;
+        document.getElementById('editToolId').value = tool.id;
+        document.getElementById('editToolSource').value = tool.source || 'local';
+        document.getElementById('inputToolName').value = tool.name || '';
+        document.getElementById('inputFileName').value = tool.filename || '';
+        document.getElementById('inputCategory').value = cat;
+        document.getElementById('inputVersion').value = tool.version || 'v1.0';
+        document.getElementById('inputIcon').value = tool.icon || CATEGORY_EMOJI_MAP[cat] || '🛠️';
+        document.getElementById('inputDescription').value = tool.description || '';
+        document.getElementById('inputCommitMsg').value = `update: 更新小工具 ${tool.name}`;
+        document.getElementById('inputCode').value = tool.html || '';
+        document.getElementById('inputDbFileName').value = tool.dbFilename || '';
+        document.getElementById('inputDbCode').value = tool.dbContent || '';
+      } else {
+        state.isManualDescription = false;
+        titleEl.textContent = '上傳 / 新增三謀小工具';
+        document.getElementById('editToolId').value = '';
+        document.getElementById('editToolSource').value = '';
+        document.getElementById('inputToolName').value = '';
+        document.getElementById('inputFileName').value = '';
+        document.getElementById('inputCategory').value = '攻城同盟';
+        document.getElementById('inputVersion').value = 'v1.0';
+        document.getElementById('inputIcon').value = CATEGORY_EMOJI_MAP['攻城同盟'];
+        document.getElementById('inputDescription').value = '';
+        document.getElementById('inputCommitMsg').value = '';
+        document.getElementById('inputCode').value = '';
+        document.getElementById('inputDbFileName').value = '';
+        document.getElementById('inputDbCode').value = '';
+      }
+
+      updateDbStatsUI();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    async function openEditorById(id) {
+      const tool = getMergedTools().find(t => t.id === id);
+      if (!tool) return;
+
+      if (tool.source === 'github' && (!tool.html || (tool.dbFilename && tool.dbContent === null))) {
+        showToast('正在從 GitHub 載入前端與資料庫程式碼...', 'info');
+        try {
+          if (!tool.html) await ensureToolHtml(tool);
+          if (tool.dbFilename && tool.dbContent === null) await ensureToolDb(tool);
+        } catch (err) {
+          showToast(`無法載入程式碼：${err.message}`, 'error');
+          return;
+        }
+      }
+      openEditorModal(tool);
+    }
+
+    function closeEditorModal() {
+      const modal = document.getElementById('editorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleFileSelect(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+      readUploadedFiles(files);
+      event.target.value = '';
+    }
+
+    function handleDbFileSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      readUploadedDbFile(file);
+      event.target.value = '';
+    }
+
+    // 支援一次選取或拖曳「前端 HTML + 資料庫檔案」自動分流載入
+    function readUploadedFiles(files) {
+      let htmlFile = null;
+      let dbFile = null;
+
+      for (const f of files) {
+        if (/\.html?$/i.test(f.name) && !htmlFile) {
+          htmlFile = f;
+        } else if (/\.(json|csv|js|txt|sql|xml)$/i.test(f.name) && !dbFile) {
+          dbFile = f;
+        }
+      }
+
+      if (!htmlFile && !dbFile) {
+        showToast('請上傳 .html 前端網頁或 .json / .csv / .js / .txt 資料庫檔案', 'warning');
+        return;
+      }
+
+      if (htmlFile && dbFile) {
+        Promise.all([
+          new Promise(res => { const r = new FileReader(); r.onload = e => res(String(e.target?.result || '')); r.readAsText(htmlFile, 'utf-8'); }),
+          new Promise(res => { const r = new FileReader(); r.onload = e => res(String(e.target?.result || '')); r.readAsText(dbFile, 'utf-8'); })
+        ]).then(([htmlContent, dbContent]) => {
+          document.getElementById('inputCode').value = htmlContent;
+          document.getElementById('inputFileName').value = htmlFile.name;
+          document.getElementById('inputDbCode').value = dbContent;
+          document.getElementById('inputDbFileName').value = dbFile.name;
+          updateDbStatsUI();
+
+          state.isManualDescription = false;
+          const meta = parseHtmlMetadata(htmlContent, htmlFile.name, dbContent, dbFile.name);
+          document.getElementById('inputToolName').value = meta.name || htmlFile.name.replace(/\.html?$/i, '');
+          document.getElementById('inputDescription').value = meta.description;
+          document.getElementById('inputCategory').value = meta.category;
+          document.getElementById('inputIcon').value = meta.icon;
+          if (!document.getElementById('inputCommitMsg').value.trim()) {
+            document.getElementById('inputCommitMsg').value = `feat: 上傳小工具 ${meta.name || htmlFile.name} 與資料庫 ${dbFile.name}`;
+          }
+          showToast(`已同時載入前端 (${htmlFile.name}) 與資料庫 (${dbFile.name})，並自動生成工具描述`, 'success');
+        });
+        return;
+      }
+
+      if (htmlFile) readUploadedHtmlFile(htmlFile);
+      if (dbFile) readUploadedDbFile(dbFile);
+    }
+
+    function readUploadedHtmlFile(file) {
+      if (!/\.html?$/i.test(file.name)) {
+        showToast('請上傳 .html 或 .htm 格式的單檔工具', 'warning');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = String(e.target?.result || '');
+        const dbContent = document.getElementById('inputDbCode').value;
+        const dbFileName = document.getElementById('inputDbFileName').value.trim();
+        document.getElementById('inputCode').value = content;
+        document.getElementById('inputFileName').value = file.name;
+
+        state.isManualDescription = false;
+        const meta = parseHtmlMetadata(content, file.name, dbContent, dbFileName);
+        document.getElementById('inputToolName').value = meta.name || file.name.replace(/\.html?$/i, '');
+        document.getElementById('inputDescription').value = meta.description;
+        document.getElementById('inputCategory').value = meta.category;
+        document.getElementById('inputIcon').value = meta.icon;
+        if (!document.getElementById('inputCommitMsg').value.trim()) {
+          document.getElementById('inputCommitMsg').value = `feat: 上傳小工具 ${meta.name || file.name}`;
+        }
+
+        showToast(`已載入 ${file.name}，並自動生成名稱、描述與圖示 (${meta.icon})`, 'success');
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function readUploadedDbFile(file) {
+      if (!/\.(json|csv|js|txt|sql|xml)$/i.test(file.name)) {
+        showToast('資料庫支援 .json / .csv / .js / .txt / .sql / .xml 格式', 'warning');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = String(e.target?.result || '');
+        document.getElementById('inputDbCode').value = content;
+        document.getElementById('inputDbFileName').value = file.name;
+        updateDbStatsUI();
+
+        if (document.getElementById('inputCode').value.trim() && !state.isManualDescription) {
+          autoDetectMetadata(false);
+        }
+        showToast(`已載入附帶資料庫 ${file.name}`, 'success');
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function clearDbAttachment() {
+      document.getElementById('inputDbFileName').value = '';
+      document.getElementById('inputDbCode').value = '';
+      updateDbStatsUI();
+      if (document.getElementById('inputCode').value.trim() && !state.isManualDescription) {
+        autoDetectMetadata(false);
+      }
+      showToast('已移除附帶資料庫', 'info');
+    }
+
+    function initDropzone() {
+      const dz = document.getElementById('fileDropzone');
+      ['dragenter', 'dragover'].forEach(evt => {
+        dz.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dz.classList.add('dropzone-active');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        dz.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dz.classList.remove('dropzone-active');
+        });
+      });
+      dz.addEventListener('drop', (e) => {
+        const files = Array.from(e.dataTransfer?.files || []);
+        if (files.length > 0) readUploadedFiles(files);
+      });
+
+      const dbDz = document.getElementById('dbFileDropzone');
+      ['dragenter', 'dragover'].forEach(evt => {
+        dbDz.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dbDz.classList.add('dropzone-active');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        dbDz.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dbDz.classList.remove('dropzone-active');
+        });
+      });
+      dbDz.addEventListener('drop', (e) => {
+        const file = e.dataTransfer?.files?.[0];
+        if (file) readUploadedDbFile(file);
+      });
+
+      const codeInput = document.getElementById('inputCode');
+      codeInput.addEventListener('paste', () => {
+        setTimeout(() => {
+          if (!document.getElementById('editToolId').value) {
+            autoDetectMetadata(false);
+          }
+        }, 60);
+      });
+    }
+
+    function loadStarterTemplate() {
+      document.getElementById('inputCode').value = `<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三謀武將查詢小工具</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body class="bg-[#0b0f17] text-slate-100 p-6 font-sans">
+  <div class="max-w-xl mx-auto bg-[#111827] border border-slate-800 rounded-2xl p-6 space-y-4">
+    <h1 class="text-xl font-bold text-amber-300">⚔️ 三謀武將查詢小工具</h1>
+    <p class="text-sm text-slate-400">流星街專用 · 作者：飛羽舞霜</p>
+    <div id="dbPreview" class="p-3 rounded-xl bg-[#090d14] text-xs font-mono text-emerald-300">
+      尚未附帶資料庫（若有上傳 JSON，會自動顯示於此）
+    </div>
+  </div>
+  <script>
+    if (window.__SANMOU_DB__) {
+      document.getElementById('dbPreview').textContent = JSON.stringify(window.__SANMOU_DB__, null, 2);
+    }
+  <\/script>
+</body>
+</html>`;
+      autoDetectMetadata(false);
+      showToast('已載入三謀空白範本並自動生成名稱與描述', 'info');
+    }
+
+    function previewEditorCode() {
+      const code = document.getElementById('inputCode').value.trim();
+      if (!code) {
+        showToast('請先輸入或上傳 HTML 程式碼再預覽', 'warning');
+        return;
+      }
+      const cat = document.getElementById('inputCategory').value;
+      openRunnerWithTool({
+        id: 'preview-temp',
+        name: document.getElementById('inputToolName').value.trim() || '即時預覽工具',
+        filename: document.getElementById('inputFileName').value.trim() || 'preview.html',
+        dbFilename: document.getElementById('inputDbFileName').value.trim(),
+        dbContent: document.getElementById('inputDbCode').value,
+        category: cat,
+        version: document.getElementById('inputVersion').value.trim() || '預覽版',
+        icon: document.getElementById('inputIcon').value.trim() || CATEGORY_EMOJI_MAP[cat] || '🛠️',
+        html: code,
+        source: 'local'
+      });
+    }
+
+    function collectEditorForm() {
+      const html = document.getElementById('inputCode').value.trim();
+      const dbContent = document.getElementById('inputDbCode').value;
+      let dbFilename = document.getElementById('inputDbFileName').value.trim();
+      let filename = document.getElementById('inputFileName').value.trim();
+
+      if (!html) {
+        showToast('請提供小工具的前端 HTML 程式碼', 'warning');
+        return null;
+      }
+
+      if (dbContent.trim() && !dbFilename) {
+        const base = (filename || 'tool').replace(/\.html?$/i, '');
+        const isJson = dbContent.trim().startsWith('{') || dbContent.trim().startsWith('[');
+        dbFilename = `${base}-data.${isJson ? 'json' : 'txt'}`;
+      }
+      if (dbFilename) {
+        dbFilename = dbFilename.replace(/[\\/:*?"<>|\s]+/g, '-');
+      }
+
+      const autoMeta = parseHtmlMetadata(html, filename, dbContent, dbFilename);
+      const name = document.getElementById('inputToolName').value.trim() || autoMeta.name;
+      const category = normalizeCategory(document.getElementById('inputCategory').value);
+      const version = document.getElementById('inputVersion').value.trim() || 'v1.0';
+      const icon = document.getElementById('inputIcon').value.trim() || CATEGORY_EMOJI_MAP[category] || '🛠️';
+      const description = document.getElementById('inputDescription').value.trim() || autoMeta.description;
+      const commitMsg = document.getElementById('inputCommitMsg').value.trim() || `feat: 上傳/更新小工具 ${name}`;
+
+      if (!name) {
+        showToast('請填寫「工具名稱」', 'warning');
+        return null;
+      }
+      if (!filename) {
+        filename = `tool-${Date.now()}.html`;
+      } else if (!/\.html?$/i.test(filename)) {
+        filename += '.html';
+      }
+      filename = filename.replace(/[\\/:*?"<>|\s]+/g, '-');
+
+      return {
+        name,
+        filename,
+        dbFilename: dbContent.trim() ? dbFilename : '',
+        dbContent: dbContent.trim() ? dbContent : '',
+        category,
+        version,
+        icon,
+        description,
+        commitMsg,
+        html
+      };
+    }
+
+    function saveToolLocally() {
+      const form = collectEditorForm();
+      if (!form) return;
+
+      const editId = document.getElementById('editToolId').value;
+      const now = formatNow();
+      const existingIdx = state.localTools.findIndex(t => t.id === editId || t.filename === form.filename);
+
+      const record = {
+        id: existingIdx >= 0 ? state.localTools[existingIdx].id : `local-${Date.now()}`,
+        name: form.name,
+        filename: form.filename,
+        dbFilename: form.dbFilename,
+        dbContent: form.dbContent,
+        category: form.category,
+        version: form.version,
+        icon: form.icon,
+        description: form.description,
+        updatedAt: now,
+        source: 'local',
+        html: form.html
+      };
+
+      if (existingIdx >= 0) {
+        state.localTools[existingIdx] = record;
+      } else {
+        state.localTools.unshift(record);
+      }
+
+      localStorage.setItem(STORAGE_KEYS.LOCAL_TOOLS, JSON.stringify(state.localTools));
+      renderTools();
+      closeEditorModal();
+      showToast(`已將「${form.name}」${form.dbFilename ? '與資料庫 ' + form.dbFilename : ''}儲存至本地瀏覽器`, 'success');
+    }
+
+    async function pushToolToGitHub() {
+      if (!isAdminMode()) {
+        showToast('需要管理員權限：請先在設定中輸入 GitHub PAT Token', 'warning');
+        openSettingsModal();
+        return;
+      }
+
+      const form = collectEditorForm();
+      if (!form) return;
+
+      const btn = document.getElementById('btnPushGithub');
+      const spinner = document.getElementById('pushSpinner');
+      const btnText = document.getElementById('pushBtnText');
+      btn.disabled = true;
+      spinner.classList.remove('hidden');
+      btnText.textContent = form.dbFilename ? '正在推送前端與資料庫...' : '正在推送到 GitHub...';
+
+      try {
+        const folder = getCleanPath(state.ghConfig.path);
+        const toolPath = `${folder}/${form.filename}`;
+
+        // 1. 推送前端工具 HTML 檔案
+        await ghPutFile(toolPath, form.html, form.commitMsg);
+
+        // 2. 若有附帶資料庫檔案，同步推送至同目錄
+        if (form.dbFilename && form.dbContent) {
+          const dbPath = `${folder}/${form.dbFilename}`;
+          await ghPutFile(dbPath, form.dbContent, `data: 上傳/更新資料庫 ${form.dbFilename} (${form.name})`);
+        }
+
+        // 3. 更新 manifest.json 清單
+        const manifestPath = `${folder}/manifest.json`;
+        let manifestList = [];
+        const existingManifest = await ghGetFile(manifestPath, true);
+        if (existingManifest && existingManifest.content) {
+          try {
+            const parsed = JSON.parse(existingManifest.content);
+            manifestList = Array.isArray(parsed) ? parsed : (parsed.tools || []);
+          } catch (_) {
+            manifestList = [];
+          }
+        }
+
+        const now = formatNow();
+        const metaRecord = {
+          id: `gh-${form.filename}`,
+          name: form.name,
+          filename: form.filename,
+          dbFilename: form.dbFilename || '',
+          category: form.category,
+          version: form.version,
+          icon: form.icon,
+          description: form.description,
+          updatedAt: now
+        };
+
+        const idx = manifestList.findIndex(item => item.filename === form.filename);
+        if (idx >= 0) {
+          manifestList[idx] = metaRecord;
+        } else {
+          manifestList.unshift(metaRecord);
+        }
+
+        const manifestContent = JSON.stringify({
+          platform: '三謀 AI 小工具管理平台',
+          exclusive: '流星街專用',
+          author: '飛羽舞霜',
+          updatedAt: now,
+          tools: manifestList
+        }, null, 2);
+
+        await ghPutFile(manifestPath, manifestContent, `chore: 更新工具清單 manifest.json (${form.name})`);
+
+        // 4. 更新畫面狀態
+        const ghIdx = state.githubTools.findIndex(t => t.filename === form.filename);
+        const fullRecord = { ...metaRecord, source: 'github', html: form.html, dbContent: form.dbContent || null };
+        if (ghIdx >= 0) {
+          state.githubTools[ghIdx] = fullRecord;
+        } else {
+          state.githubTools.unshift(fullRecord);
+        }
+
+        localStorage.setItem(STORAGE_KEYS.LAST_SYNC, now);
+        updateGitHubStatusUI(true, now);
+        renderTools();
+        closeEditorModal();
+        showToast(`🚀 已成功推送「${form.name}」${form.dbFilename ? '（含資料庫 ' + form.dbFilename + '）' : ''}至 GitHub！`, 'success');
+      } catch (err) {
+        console.error('Push Error:', err);
+        showToast(`GitHub 推送失敗：${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        spinner.classList.add('hidden');
+        btnText.textContent = '🚀 推送到 GitHub (上傳 / 更新)';
+      }
+    }
+
+    // =========================================================================
+    // 9. 設定視窗與刪除確認視窗邏輯
+    // =========================================================================
+    function openSettingsModal() {
+      document.getElementById('cfgOwner').value = state.ghConfig.owner || '';
+      document.getElementById('cfgRepo').value = state.ghConfig.repo || '';
+      document.getElementById('cfgBranch').value = state.ghConfig.branch || 'main';
+      document.getElementById('cfgPath').value = state.ghConfig.path || 'suisei/tools';
+      document.getElementById('cfgToken').value = state.ghConfig.token || '';
+
+      const modal = document.getElementById('settingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function saveGitHubSettings() {
+      state.ghConfig = {
+        owner: document.getElementById('cfgOwner').value.trim() || DEFAULT_PUBLIC_REPO.owner,
+        repo: document.getElementById('cfgRepo').value.trim() || DEFAULT_PUBLIC_REPO.repo,
+        branch: document.getElementById('cfgBranch').value.trim() || 'main',
+        path: getCleanPath(document.getElementById('cfgPath').value),
+        token: document.getElementById('cfgToken').value.trim()
+      };
+      localStorage.setItem(STORAGE_KEYS.GH_CONFIG, JSON.stringify(state.ghConfig));
+      updateAuthUI();
+      closeSettingsModal();
+      renderTools();
+      showToast(isAdminMode() ? '已登入管理員模式，正在同步 GitHub...' : '已更新公開倉庫設定，正在同步...', 'success');
+      await syncFromGitHub(true);
+    }
+
+    function logoutAdminMode() {
+      state.ghConfig.token = '';
+      localStorage.setItem(STORAGE_KEYS.GH_CONFIG, JSON.stringify(state.ghConfig));
+      document.getElementById('cfgToken').value = '';
+      updateAuthUI();
+      renderTools();
+      closeSettingsModal();
+      showToast('已登出管理員模式，切換回公開訪客模式', 'info');
+    }
+
+    function promptDeleteTool(id) {
+      const tool = getMergedTools().find(t => t.id === id);
+      if (!tool) return;
+      state.pendingDeleteTool = tool;
+      document.getElementById('deleteTargetName').textContent = `${tool.name} (${tool.filename})`;
+
+      if (tool.source === 'github') {
+        document.getElementById('deleteTargetDesc').textContent = tool.dbFilename
+          ? `此操作將從 GitHub 倉庫永久刪除「${tool.filename}」、附帶資料庫「${tool.dbFilename}」並更新 manifest.json。`
+          : `此操作將從 GitHub 倉庫永久刪除「${tool.filename}」並更新 manifest.json。`;
+      } else if (tool.source === 'local') {
+        document.getElementById('deleteTargetDesc').textContent = '此操作將從本機瀏覽器暫存中移除此工具。';
+      } else {
+        document.getElementById('deleteTargetDesc').textContent = '此操作將在本機隱藏此內建預設工具。';
+      }
+
+      const modal = document.getElementById('deleteModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+      const modal = document.getElementById('deleteModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.pendingDeleteTool = null;
+    }
+
+    async function confirmDeleteTool() {
+      const tool = state.pendingDeleteTool;
+      if (!tool) return;
+
+      const btn = document.getElementById('btnConfirmDelete');
+      btn.disabled = true;
+      btn.textContent = '移除中...';
+
+      try {
+        if (tool.source === 'github') {
+          if (!isAdminMode()) throw new Error('需要管理員權限（請輸入 GitHub PAT Token）');
+          const folder = getCleanPath(state.ghConfig.path);
+          await ghDeleteFile(`${folder}/${tool.filename}`, `delete: 移除小工具 ${tool.filename}`);
+
+          if (tool.dbFilename) {
+            try {
+              await ghDeleteFile(`${folder}/${tool.dbFilename}`, `delete: 移除附帶資料庫 ${tool.dbFilename}`);
+            } catch (dbErr) {
+              console.warn('移除附帶資料庫略過:', dbErr);
+            }
+          }
+
+          // 同步更新 manifest.json
+          const manifestPath = `${folder}/manifest.json`;
+          const existingManifest = await ghGetFile(manifestPath, true);
+          if (existingManifest && existingManifest.content) {
+            const parsed = JSON.parse(existingManifest.content);
+            const list = (Array.isArray(parsed) ? parsed : (parsed.tools || [])).filter(item => item.filename !== tool.filename);
+            const manifestContent = JSON.stringify({
+              platform: '三謀 AI 小工具管理平台',
+              exclusive: '流星街專用',
+              author: '飛羽舞霜',
+              updatedAt: formatNow(),
+              tools: list
+            }, null, 2);
+            await ghPutFile(manifestPath, manifestContent, `chore: 從 manifest.json 移除 ${tool.name}`);
+          }
+
+          state.githubTools = state.githubTools.filter(t => t.filename !== tool.filename);
+          showToast(`已從 GitHub 移除「${tool.name}」`, 'success');
+        } else if (tool.source === 'local') {
+          state.localTools = state.localTools.filter(t => t.id !== tool.id);
+          localStorage.setItem(STORAGE_KEYS.LOCAL_TOOLS, JSON.stringify(state.localTools));
+          showToast(`已從本機移除「${tool.name}」`, 'success');
+        } else {
+          if (!state.hiddenDemoIds.includes(tool.id)) {
+            state.hiddenDemoIds.push(tool.id);
+            localStorage.setItem(STORAGE_KEYS.HIDDEN_DEMOS, JSON.stringify(state.hiddenDemoIds));
+          }
+          showToast(`已隱藏內建工具「${tool.name}」`, 'info');
+        }
+
+        renderTools();
+        closeDeleteModal();
+      } catch (err) {
+        showToast(`移除失敗：${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '確認移除';
+      }
+    }
+
+    // =========================================================================
+    // 10. 啟動初始化
+    // =========================================================================
+    function initApp() {
+      state.ghConfig = resolveInitialConfig();
+      try {
+        state.localTools = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOCAL_TOOLS) || '[]') || [];
+      } catch (_) {
+        state.localTools = [];
+      }
+      try {
+        state.hiddenDemoIds = JSON.parse(localStorage.getItem(STORAGE_KEYS.HIDDEN_DEMOS) || '[]') || [];
+      } catch (_) {
+        state.hiddenDemoIds = [];
+      }
+
+      updateAuthUI();
+      renderCategoryTabs();
+      renderTools();
+      initDropzone();
+
+      // 啟動時自動從公開倉庫同步雲端小工具（免 Token）
+      if (hasPublicRepo()) {
+        syncFromGitHub(false);
+      }
+
+      // ESC 鍵關閉彈窗
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeRunner();
+          closeEditorModal();
+          closeSettingsModal();
+          closeDeleteModal();
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
