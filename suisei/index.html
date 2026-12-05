@@ -727,6 +727,30 @@
     function normalizeToolItem(item) {
       const category = CATEGORY_EMOJI_MAP[item.category] ? item.category : '其他工具';
       const filename = item.filename || item.file || '';
+
+      // 相容各種舊版 manifest.json 的資料庫欄位命名
+      let detectedDataFile =
+        item.dataFile ||
+        item.dbFile ||
+        item.dbFilename ||
+        item.dataFilename ||
+        item.database ||
+        item.data_file ||
+        item.db_file ||
+        item.dbName ||
+        item.dataName ||
+        '';
+
+      // 若仍未命中，自動掃描物件內的字串值（找出 .js / .json / .csv 檔名）
+      if (!detectedDataFile && item && typeof item === 'object') {
+        for (const [k, v] of Object.entries(item)) {
+          if (typeof v === 'string' && v !== filename && /\.(?:js|json|csv)(?:\?.*)?$/i.test(v.trim())) {
+            detectedDataFile = v.trim().split('?')[0];
+            break;
+          }
+        }
+      }
+
       return {
         ...item,
         id: item.id || filename || ('tool_' + Math.random().toString(36).slice(2, 9)),
@@ -736,7 +760,7 @@
         emoji: item.emoji || CATEGORY_EMOJI_MAP[category] || '🛠️',
         version: item.version || 'v1.0',
         filename,
-        dataFile: item.dataFile || item.database || '',
+        dataFile: detectedDataFile,
         updatedAt: item.updatedAt || item.updated || ''
       };
     }
@@ -1083,6 +1107,7 @@ ${CLOSE_SCRIPT}`;
         const inlineDbTag = `${OPEN_SCRIPT}\n/* Injected by SanMou Hub: ${cleanDbName} */\n${safeInlineJs}\n${CLOSE_SCRIPT}`;
 
         if (exactRegex.test(finalHtml)) {
+          exactRegex.lastIndex = 0;
           finalHtml = finalHtml.replace(exactRegex, () => inlineDbTag);
         } else {
           // If no exact <script src> matched, prepend inline JS right before </head> or first <script>
@@ -1140,6 +1165,7 @@ ${CLOSE_SCRIPT}`;
       try {
         let htmlText = draftHtml;
         let dbText = draftDataContent;
+        let activeDataFile = tool.dataFile || '';
 
         if (htmlText === null) {
           loaderText.textContent = `正在載入 ${tool.filename}...`;
@@ -1148,15 +1174,29 @@ ${CLOSE_SCRIPT}`;
           htmlText = await htmlRes.text();
         }
 
-        if (tool.dataFile && dbText === null) {
-          loaderText.textContent = `正在載入資料庫 ${tool.dataFile}...`;
-          const dbRes = await fetch(getRawFileUrl(tool.dataFile), { cache: 'no-store' });
-          if (!dbRes.ok) throw new Error(`無法載入資料庫 ${tool.dataFile} (HTTP ${dbRes.status})`);
+        // 雙重保險：若 manifest 未標註資料庫，自動偵測 HTML 內引用的本地 .js 腳本
+        if (!activeDataFile && htmlText) {
+          const localScriptRegex = new RegExp(
+            `<script\\b[^>]*\\bsrc=["'](?!https?:\\/\\/|\\/\\/|data:)([^"']+\\.js)(?:\\?[^"']*)?["'][^>]*>`,
+            'i'
+          );
+          const m = htmlText.match(localScriptRegex);
+          if (m && m[1]) {
+            activeDataFile = m[1].replace(/^\.\//, '');
+            dbBadge.textContent = `🗄️ ${activeDataFile}`;
+            dbBadge.classList.remove('hidden');
+          }
+        }
+
+        if (activeDataFile && dbText === null) {
+          loaderText.textContent = `正在載入資料庫 ${activeDataFile}...`;
+          const dbRes = await fetch(getRawFileUrl(activeDataFile), { cache: 'no-store' });
+          if (!dbRes.ok) throw new Error(`無法載入資料庫 ${activeDataFile} (HTTP ${dbRes.status})`);
           dbText = await dbRes.text();
         }
 
         state.sandboxHtmlRaw = htmlText;
-        const injected = buildInjectedHtml(htmlText, tool.dataFile, dbText);
+        const injected = buildInjectedHtml(htmlText, activeDataFile, dbText);
         frame.srcdoc = injected;
       } catch (err) {
         frame.srcdoc = `
