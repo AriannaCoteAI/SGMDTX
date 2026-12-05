@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>流星街盟信與戰報生成器</title>
+  <meta name="description" content="專為《三國：謀定天下》流星街指揮官打造的盟信與 Discord 公告生成器，支援「是日攻城排程」與「即時戰局通報」雙模板，一鍵輸出遊戲內法令色碼與 Discord 格式。" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans TC"', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'serif'],
+          },
+          colors: {
+            obsidian: {
+              950: '#090d14',
+              900: '#0f1521',
+              800: '#161f30',
+              700: '#1f2b42',
+            },
+            gold: {
+              300: '#f5d78e',
+              400: '#e6b84c',
+              500: '#d4a02c',
+              600: '#b07f18',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090d14;
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(212, 160, 44, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.06), transparent 35%);
+    }
+    .glass-panel {
+      background: rgba(15, 21, 33, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 160, 44, 0.16);
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: rgba(15, 21, 33, 0.6);
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+      background: rgba(212, 160, 44, 0.5);
+    }
+    /* In-game mail visual preview background */
+    .ingame-mail-bg {
+      background: linear-gradient(160deg, #1b1918 0%, #141211 55%, #1d1514 100%);
+      border: 1px solid rgba(212, 160, 44, 0.28);
+    }
+    /* Discord preview background */
+    .discord-bg {
+      background-color: #2b2d31;
+      border: 1px solid #3f4147;
+    }
+  </style>
+</head>
+<body class="text-slate-200 min-h-screen flex flex-col antialiased selection:bg-gold-500/30 selection:text-gold-300">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="sticky top-0 z-30 border-b border-gold-500/20 bg-obsidian-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-amber-700 flex items-center justify-center text-obsidian-950 font-serif font-bold text-xl shadow-lg shadow-amber-900/30 shrink-0">
+          令
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-serif text-lg sm:text-xl font-bold text-gold-300 tracking-wide">
+              流星街盟信與戰報生成器
+            </h1>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-gold-500/15 text-gold-300 border border-gold-500/35">
+              流星街專用 · 作者：飛羽舞霜
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">
+            《三國：謀定天下》指揮官專用 · 支援攻城排程與戰局通報雙模板 · 自動座標校正
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button id="btnLoadExample" type="button"
+          class="px-3.5 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/40 text-xs font-semibold text-gold-300 transition flex items-center gap-1.5">
+          <span>📋</span> 載入範例
+        </button>
+        <button id="btnResetForm" type="button"
+          class="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-rose-950/70 border border-slate-700 hover:border-rose-500/50 text-xs font-semibold text-slate-300 hover:text-rose-200 transition flex items-center gap-1.5">
+          <span>🗑️</span> 清空重填
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- Template Switcher Tabs -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="inline-flex p-1 rounded-2xl bg-obsidian-900 border border-slate-800 w-full sm:w-auto">
+        <button id="tabBtnSiege" type="button" data-template="siege"
+          class="template-tab flex-1 sm:flex-none px-4 sm:px-6 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2">
+          <span>🏰</span> 是日攻城排程
+        </button>
+        <button id="tabBtnBattle" type="button" data-template="battle"
+          class="template-tab flex-1 sm:flex-none px-4 sm:px-6 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2">
+          <span>⚔️</span> 即時戰局通報
+        </button>
+      </div>
+
+      <!-- Coordinate Sanitizer Global Toggle -->
+      <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-obsidian-900 border border-slate-800 cursor-pointer select-none hover:border-gold-500/35 transition">
+        <input id="toggleSanitizeCoords" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded cursor-pointer" />
+        <span class="text-xs text-slate-300">
+          自動校正座標格式 <span class="text-emerald-400 font-mono">(X,Y)</span>
+        </span>
+      </label>
+    </div>
+
+    <!-- 2-Column Layout: Left Form Editor, Right Live Preview -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- ==================== LEFT COLUMN: FORM EDITOR ==================== -->
+      <section class="lg:col-span-7 space-y-5">
+
+        <!-- TEMPLATE 1: 🏰 是日攻城排程 -->
+        <div id="formSiege" class="space-y-5">
+
+          <!-- Basic Header Info -->
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <h2 class="font-serif text-base font-bold text-gold-300 flex items-center gap-2">
+                <span>📅</span> 標題與排程時間
+              </h2>
+              <button type="button" onclick="fillCurrentDateTime('siege')"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-gold-300 transition">
+                ⏱️ 填入現在時間
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-12 gap-3">
+              <div class="col-span-1 sm:col-span-3">
+                <label class="block text-xs text-slate-400 mb-1">日期 (MMDD)</label>
+                <input id="siegeDate" type="text" placeholder="1202"
+                  class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-slate-700/80 text-sm text-slate-100 focus:outline-none focus:border-gold-400" />
+              </div>
+              <div class="col-span-1 sm:col-span-3">
+                <label class="block text-xs text-slate-400 mb-1">時間 (HH:00)</label>
+                <input id="siegeTime" type="text" placeholder="08:00"
+                  class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-slate-700/80 text-sm text-slate-100 focus:outline-none focus:border-gold-400" />
+              </div>
+              <div class="col-span-2 sm:col-span-6">
+                <label class="block text-xs text-slate-400 mb-1">標題後綴</label>
+                <input id="siegeTitleSuffix" type="text" placeholder="是日攻城排程"
+                  class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-slate-700/80 text-sm text-slate-100 focus:outline-none focus:border-gold-400" />
+              </div>
+            </div>
+
+            <!-- Optional Bounty -->
+            <div class="pt-2 border-t border-slate-800/70 space-y-2.5">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input id="siegeBountyEnabled" type="checkbox" class="w-4 h-4 accent-amber-500 rounded cursor-pointer" />
+                <span class="text-xs font-semibold text-amber-300">🏆 啟用戰功懸賞行（置頂醒目顯示）</span>
+              </label>
+              <div id="siegeBountyWrap" class="hidden">
+                <input id="siegeBountyText" type="text" placeholder="懸賞：尾刀 150 點"
+                  class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-amber-500/40 text-sm text-amber-200 placeholder-slate-500 focus:outline-none focus:border-gold-400" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Targets List -->
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div>
+                <h2 class="font-serif text-base font-bold text-gold-300 flex items-center gap-2">
+                  <span>🎯</span> 攻城目標清單
+                </h2>
+                <p class="text-[11px] text-slate-400 mt-0.5">時間欄位可自由填寫如 24:00、08:00、待定，或留空</p>
+              </div>
+              <button id="btnAddTarget" type="button"
+                class="px-3 py-1.5 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/40 text-xs font-semibold text-gold-300 transition">
+                ＋ 新增目標 (<span id="targetCountLabel">2</span>/5)
+              </button>
+            </div>
+
+            <div id="siegeTargetsContainer" class="space-y-3.5"></div>
+          </div>
+
+          <!-- Logistics & Closing -->
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="border-b border-slate-800 pb-3">
+              <h2 class="font-serif text-base font-bold text-gold-300 flex items-center gap-2">
+                <span>🛠️</span> 【後勤與執行備註】與結語
+              </h2>
+            </div>
+
+            <div>
+              <label class="block text-xs text-slate-400 mb-1.5">後勤與執行備註（每行一項，自動加上編號 1. 2. 3.）</label>
+              <textarea id="siegeNotes" rows="5"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-slate-700/80 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-gold-400 scrollbar-thin"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs text-slate-400 mb-1.5">結尾提醒語</label>
+              <input id="siegeClosing" type="text" placeholder="如有疑問，請在盟頻發問。"
+                class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-slate-700/80 text-sm text-slate-100 focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TEMPLATE 2: ⚔️ 即時戰局通報 -->
+        <div id="formBattle" class="hidden space-y-5">
+
+          <!-- Battle Header Info -->
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <h2 class="font-serif text-base font-bold text-gold-300 flex items-center gap-2">
+                <span>📅</span> 通報時間與標題
+              </h2>
+              <button type="button" onclick="fillCurrentDateTime('battle')"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-gold-300 transition">
+                ⏱️ 填入現在時間
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-12 gap-3">
+              <div class="col-span-1 sm:col-span-3">
+                <label class="block text-xs text-slate-400 mb-1">日期 (MMDD)</label>
+                <input id="battleDate" type="text" placeholder="1204"
+                  class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-slate-700/80 text-sm text-slate-100 focus:outline-none focus:border-gold-400" />
+              </div>
+              <div class="col-span-1 sm:col-span-3">
+                <label class="block text-xs text-slate-400 mb-1">時間 (HH:00)</label>
+                <input id="battleTime" type="text" placeholder="08:00"
+                  class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-slate-700/80 text-sm text-slate-100 focus:outline-none focus:border-gold-400" />
+              </div>
+              <div class="col-span-2 sm:col-span-6">
+                <label class="block text-xs text-slate-400 mb-1">標題後綴</label>
+                <input id="battleTitleSuffix" type="text" placeholder="即時戰局通報"
+                  class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-slate-700/80 text-sm text-slate-100 focus:outline-none focus:border-gold-400" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 1: Strategy -->
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <h2 class="font-serif text-base font-bold text-gold-300 border-b border-slate-800 pb-2.5">
+              【一、戰略方向與局勢】
+            </h2>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">1. 局勢分析</label>
+              <input id="battleSituation" type="text" placeholder="例：南軍大規模換人，湯姆高戰退盟"
+                class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-slate-700/80 text-sm text-slate-100 focus:outline-none focus:border-gold-400" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">2. 階段規劃</label>
+              <input id="battlePlan" type="text" placeholder="例：趁亂吃下20城，子午寨(1205,909)"
+                class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-slate-700/80 text-sm text-slate-100 focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+
+          <!-- Section 2: Tactical Orders -->
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <h2 class="font-serif text-base font-bold text-gold-300 border-b border-slate-800 pb-2.5">
+              【二、即時戰術指令】
+            </h2>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">1. 基礎建設</label>
+              <input id="battleInfra" type="text" placeholder="例：重建鎮岳關(1122,853)防線"
+                class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-slate-700/80 text-sm text-slate-100 focus:outline-none focus:border-gold-400" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">2. 正面推進</label>
+              <input id="battlePush" type="text" placeholder="例：戶縣(998,948)週邊清洗地基"
+                class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-slate-700/80 text-sm text-slate-100 focus:outline-none focus:border-gold-400" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">3. 職業特勤</label>
+              <input id="battleSpecial" type="text" placeholder="自由發揮"
+                class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-slate-700/80 text-sm text-slate-100 focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+
+          <!-- Section 3: Key Coordinates -->
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+              <h2 class="font-serif text-base font-bold text-gold-300">
+                【三、前線關鍵座標】
+              </h2>
+              <button id="btnAddExtraCoord" type="button"
+                class="px-2.5 py-1 rounded-lg bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/40 text-xs font-semibold text-gold-300 transition">
+                ＋ 自訂座標行
+              </button>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">主接戰點</label>
+                <input id="battleMainPoint" type="text" placeholder="例：戶縣：攻城地基中心(1012,948)"
+                  class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-slate-700/80 text-sm text-slate-100 focus:outline-none focus:border-gold-400" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">次接戰點</label>
+                <input id="battleSubPoint" type="text" placeholder="例：20城：12級糧食(1142,873)"
+                  class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-slate-700/80 text-sm text-slate-100 focus:outline-none focus:border-gold-400" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">集體遷城</label>
+                <input id="battleRelocate" type="text" placeholder="例：杜縣(1195,1008)"
+                  class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-slate-700/80 text-sm text-slate-100 focus:outline-none focus:border-gold-400" />
+              </div>
+              <!-- Extra Custom Bullets -->
+              <div id="battleExtraCoordsContainer" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <!-- Section 4: Action Supplement -->
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
+            <h2 class="font-serif text-base font-bold text-gold-300 border-b border-slate-800 pb-2.5">
+              【行動補充】
+            </h2>
+            <textarea id="battleSupplement" rows="3"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-slate-700/80 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-gold-400 scrollbar-thin"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== RIGHT COLUMN: LIVE PREVIEW & OUTPUT ==================== -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xl shadow-black/40">
+
+          <!-- Output Mode Switcher -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-obsidian-950 border border-slate-800">
+            <button id="modeBtnDiscord" type="button" data-mode="discord"
+              class="output-mode-tab py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+              <span>💬</span> Discord 公告版
+            </button>
+            <button id="modeBtnIngame" type="button" data-mode="ingame"
+              class="output-mode-tab py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+              <span>🎮</span> 遊戲內法令版
+            </button>
+          </div>
+
+          <!-- ==================== MODE A: DISCORD OUTPUT ==================== -->
+          <div id="panelDiscord" class="space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input id="discordEveryone" type="checkbox" checked class="w-4 h-4 accent-indigo-500 rounded cursor-pointer" />
+                <span class="text-xs text-slate-300">開頭加上 <span class="px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-300 font-mono">@everyone</span></span>
+              </label>
+              <span id="discordCharCount" class="text-[11px] text-slate-400">0 字</span>
+            </div>
+
+            <!-- Discord Visual Preview -->
+            <div class="discord-bg rounded-xl p-4 font-sans text-[13.5px] leading-relaxed text-[#dbdee1] max-h-[480px] overflow-y-auto scrollbar-thin whitespace-pre-wrap break-words" id="discordVisualPreview"></div>
+
+            <!-- Copy Button -->
+            <button id="btnCopyDiscord" type="button"
+              class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-indigo-950/50 transition flex items-center justify-center gap-2">
+              <span>📋</span> 複製 Discord 公告
+            </button>
+          </div>
+
+          <!-- ==================== MODE B: IN-GAME MAIL OUTPUT ==================== -->
+          <div id="panelIngame" class="hidden space-y-3.5">
+
+            <!-- Mail Subject Line -->
+            <div class="rounded-xl bg-obsidian-950 border border-slate-800 p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-gold-300">主旨（標題）</span>
+                <span id="ingameTitleCount" class="text-[11px] font-mono">0 / 14 字</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="ingameTitlePreview" type="text" readonly
+                  class="flex-1 px-3 py-1.5 rounded-lg bg-obsidian-900 border border-slate-700/80 text-sm text-gold-300 font-medium focus:outline-none" />
+                <button id="btnCopyTitle" type="button"
+                  class="px-3 py-1.5 rounded-lg bg-gold-500/20 hover:bg-gold-500/30 border border-gold-500/40 text-xs font-bold text-gold-300 transition shrink-0">
+                  複製標題
+                </button>
+              </div>
+            </div>
+
+            <!-- Options Row -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input id="ingameColorCode" type="checkbox" checked class="w-4 h-4 accent-red-500 rounded cursor-pointer" />
+                <span class="text-xs text-slate-300">段落標題套用 <code class="text-red-400 font-mono">{r}...{r}</code> 紅字</span>
+              </label>
+              <span id="ingameBodyCount" class="text-[11px] font-mono">0 / 600 字</span>
+            </div>
+
+            <!-- In-Game Visual Preview -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-slate-400">遊戲內法令預覽（紅字與綠色可點擊座標）</span>
+                <button id="btnToggleRaw" type="button" class="text-[11px] text-gold-400 hover:text-gold-300 underline">
+                  顯示原始色碼文字
+                </button>
+              </div>
+              <div id="ingameVisualPreview"
+                class="ingame-mail-bg rounded-xl p-4 text-[13.5px] leading-relaxed text-[#e8e3dc] max-h-[380px] overflow-y-auto scrollbar-thin whitespace-pre-wrap break-words"></div>
+              <textarea id="ingameRawPreview" readonly rows="8"
+                class="hidden w-full rounded-xl p-3 bg-obsidian-950 border border-slate-700 text-xs font-mono text-slate-300 leading-relaxed focus:outline-none scrollbar-thin"></textarea>
+            </div>
+
+            <!-- Copy Body Button -->
+            <button id="btnCopyIngameBody" type="button"
+              class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 active:scale-[0.99] text-obsidian-950 font-bold text-sm shadow-lg shadow-amber-950/40 transition flex items-center justify-center gap-2">
+              <span>📋</span> 複製遊戲內文
+            </button>
+          </div>
+
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-8 border-t border-slate-800/80 py-4 text-center text-xs text-slate-500">
+    流星街盟信與戰報生成器 · 流星街專用 · 作者：飛羽舞霜 · 資料自動暫存於本機瀏覽器
+  </footer>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast"
+    class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200 px-4 py-2.5 rounded-xl bg-obsidian-800 border border-gold-400/50 text-gold-300 text-xs font-semibold shadow-2xl flex items-center gap-2">
+    <span id="toastIcon">✅</span>
+    <span id="toastMsg">已複製到剪貼簿</span>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'sanmou_mail_generator_v1';
+      const TARGET_LABELS = ['第一目標', '第二目標', '第三目標', '第四目標', '第五目標'];
+
+      // Default / Example Data matching the user's screenshots
+      const DEFAULT_SIEGE_NOTES = [
+        '請附近的天工不用等大營建好，先一步前往目標點造車。',
+        '攻城時，按「同盟-設施」查看空閒車車。',
+        '請用10000兵以上隊伍控衝車，斯巴達（1兵隊）控投石車。',
+        '如果攻城人數太少可能需要二宣，請及時回家補兵再集結。'
+      ].join('\n');
+
+      const EXAMPLE_STATE = {
+        activeTemplate: 'siege',
+        outputMode: 'discord',
+        sanitizeCoords: true,
+        discordEveryone: true,
+        ingameColorCode: true,
+        siege: {
+          date: '1202',
+          time: '08:00',
+          titleSuffix: '是日攻城排程',
+          bountyEnabled: false,
+          bountyText: '懸賞：尾刀 150 點',
+          targets: [
+            { name: '破虜關', coords: '1484,1000', rally: '24:00', attack: '08:00', end: '09:00' },
+            { name: '子午寨', coords: '1205,909', rally: '', attack: '', end: '' }
+          ],
+          notes: DEFAULT_SIEGE_NOTES,
+          closing: '如有疑問，請在盟頻發問。'
+        },
+        battle: {
+          date: '1204',
+          time: '08:00',
+          titleSuffix: '即時戰局通報',
+          situation: '南軍大規模換人，湯姆高戰退盟',
+          plan: '趁亂吃下20城，子午寨(1205,909)',
+          infra: '重建鎮岳關(1122,853)防線',
+          push: '戶縣(998,948)週邊清洗地基',
+          special: '自由發揮',
+          mainPoint: '戶縣：攻城地基中心(1012,948)',
+          subPoint: '20城：12級糧食(1142,873)',
+          relocate: '杜縣(1195,1008)',
+          extraCoords: [],
+          supplement: '暫無特殊行動，如有前線建議請在頻道提出，由在線指揮統一調度。'
+        }
+      };
+
+      const EMPTY_SIEGE = {
+        date: '',
+        time: '',
+        titleSuffix: '是日攻城排程',
+        bountyEnabled: false,
+        bountyText: '懸賞：尾刀 150 點',
+        targets: [
+          { name: '', coords: '', rally: '', attack: '', end: '' },
+          { name: '', coords: '', rally: '', attack: '', end: '' }
+        ],
+        notes: DEFAULT_SIEGE_NOTES,
+        closing: '如有疑問，請在盟頻發問。'
+      };
+
+      const EMPTY_BATTLE = {
+        date: '',
+        time: '',
+        titleSuffix: '即時戰局通報',
+        situation: '',
+        plan: '',
+        infra: '',
+        push: '',
+        special: '自由發揮',
+        mainPoint: '',
+        subPoint: '',
+        relocate: '',
+        extraCoords: [],
+        supplement: '暫無特殊行動，如有前線建議請在頻道提出，由在線指揮統一調度。'
+      };
+
+      let state = loadState();
+      let showRawIngame = false;
+      let toastTimer = null;
+
+      // ==================== STATE PERSISTENCE ====================
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return deepClone(EXAMPLE_STATE);
+          const parsed = JSON.parse(raw);
+          return {
+            ...deepClone(EXAMPLE_STATE),
+            ...parsed,
+            siege: { ...deepClone(EXAMPLE_STATE.siege), ...(parsed.siege || {}) },
+            battle: { ...deepClone(EXAMPLE_STATE.battle), ...(parsed.battle || {}) }
+          };
+        } catch (e) {
+          return deepClone(EXAMPLE_STATE);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota errors
+        }
+      }
+
+      // ==================== UTILITIES ====================
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /**
+       * Sanitizes coordinates like （1205， 909） or ( 1484 , 1000 ) into (1205,909)
+       */
+      function sanitizeCoordsText(text) {
+        if (!state.sanitizeCoords || !text) return text || '';
+        return text.replace(/[（(]\s*(\d{1,4})\s*[，,]\s*(\d{1,4})\s*[）)]/g, '($1,$2)');
+      }
+
+      /**
+       * Sanitizes standalone coordinate input like "1484， 1000" or "(1484,1000)" -> "(1484,1000)"
+       */
+      function formatTargetCoords(raw) {
+        const trimmed = (raw || '').trim();
+        if (!trimmed) return '';
+        if (!state.sanitizeCoords) {
+          return trimmed.startsWith('(') || trimmed.startsWith('（') ? trimmed : `(${trimmed})`;
+        }
+        const cleaned = trimmed.replace(/[（()）\s]/g, '').replace(/，/g, ',');
+        return cleaned ? `(${cleaned})` : '';
+      }
+
+      function showToast(msg, icon = '✅') {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastMsg').textContent = msg;
+        document.getElementById('toastIcon').textContent = icon;
+        toast.classList.remove('opacity-0', 'translate-y-3');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-3');
+        }, 2200);
+      }
+
+      /**
+       * Reliable copy function compatible with sandboxed iframes
+       */
+      function copyToClipboard(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast(successMsg);
+        } else {
+          showToast('複製失敗，請手動選取文字複製', '⚠️');
+        }
+      }
+
+      window.fillCurrentDateTime = function (tpl) {
+        const now = new Date();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const hh = String(now.getHours()).padStart(2, '0');
+        state[tpl].date = `${mm}${dd}`;
+        state[tpl].time = `${hh}:00`;
+        syncInputsFromState();
+        renderAllOutputs();
+        saveState();
+        showToast(`已填入現在時間：${mm}${dd} ${hh}:00`, '⏱️');
+      };
+
+      // ==================== RENDER DYNAMIC FORM LISTS ====================
+      function renderSiegeTargets() {
+        const container = document.getElementById('siegeTargetsContainer');
+        const targets = state.siege.targets;
+        document.getElementById('targetCountLabel').textContent = targets.length;
+        document.getElementById('btnAddTarget').disabled = targets.length >= 5;
+        document.getElementById('btnAddTarget').classList.toggle('opacity-40', targets.length >= 5);
+
+        container.innerHTML = targets.map((t, idx) => `
+          <div class="rounded-xl bg-obsidian-950/90 border border-slate-800 p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-gold-300">【${TARGET_LABELS[idx] || `目標${idx + 1}`}】</span>
+              ${targets.length > 1 ? `
+                <button type="button" onclick="removeSiegeTarget(${idx})"
+                  class="text-[11px] text-slate-400 hover:text-rose-400 transition px-2 py-0.5 rounded hover:bg-rose-950/40">
+                  ✕ 移除
+                </button>
+              ` : ''}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">目標城池 / 關卡名稱</label>
+                <input type="text" value="${escapeHtml(t.name)}" placeholder="例：破虜關"
+                  oninput="updateSiegeTarget(${idx}, 'name', this.value)"
+                  class="w-full px-3 py-1.5 rounded-lg bg-obsidian-900 border border-slate-700/80 text-sm text-slate-100 focus:outline-none focus:border-gold-400" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">座標 (X,Y)</label>
+                <input type="text" value="${escapeHtml(t.coords)}" placeholder="例：1484,1000"
+                  oninput="updateSiegeTarget(${idx}, 'coords', this.value)"
+                  class="w-full px-3 py-1.5 rounded-lg bg-obsidian-900 border border-slate-700/80 text-sm text-emerald-300 font-mono focus:outline-none focus:border-gold-400" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">一宣集結</label>
+                <input type="text" value="${escapeHtml(t.rally)}" placeholder="24:00"
+                  oninput="updateSiegeTarget(${idx}, 'rally', this.value)"
+                  class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian-900 border border-slate-700/80 text-xs text-slate-100 focus:outline-none focus:border-gold-400" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">一宣攻城</label>
+                <input type="text" value="${escapeHtml(t.attack)}" placeholder="08:00"
+                  oninput="updateSiegeTarget(${idx}, 'attack', this.value)"
+                  class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian-900 border border-slate-700/80 text-xs text-slate-100 focus:outline-none focus:border-gold-400" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">一宣結束</label>
+                <input type="text" value="${escapeHtml(t.end)}" placeholder="09:00"
+                  oninput="updateSiegeTarget(${idx}, 'end', this.value)"
+                  class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian-900 border border-slate-700/80 text-xs text-slate-100 focus:outline-none focus:border-gold-400" />
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      window.updateSiegeTarget = function (idx, field, val) {
+        if (!state.siege.targets[idx]) return;
+        state.siege.targets[idx][field] = val;
+        renderAllOutputs();
+        saveState();
+      };
+
+      window.removeSiegeTarget = function (idx) {
+        if (state.siege.targets.length <= 1) return;
+        state.siege.targets.splice(idx, 1);
+        renderSiegeTargets();
+        renderAllOutputs();
+        saveState();
+      };
+
+      function renderBattleExtraCoords() {
+        const container = document.getElementById('battleExtraCoordsContainer');
+        const list = state.battle.extraCoords || [];
+        container.innerHTML = list.map((item, idx) => `
+          <div class="grid grid-cols-12 gap-2 items-center pt-1">
+            <input type="text" value="${escapeHtml(item.label)}" placeholder="標籤（如：公用隱身點）"
+              oninput="updateExtraCoord(${idx}, 'label', this.value)"
+              class="col-span-4 px-2.5 py-1.5 rounded-lg bg-obsidian-950 border border-slate-700/80 text-xs text-gold-300 focus:outline-none focus:border-gold-400" />
+            <input type="text" value="${escapeHtml(item.value)}" placeholder="地點與座標 (X,Y)"
+              oninput="updateExtraCoord(${idx}, 'value', this.value)"
+              class="col-span-7 px-2.5 py-1.5 rounded-lg bg-obsidian-950 border border-slate-700/80 text-xs text-slate-100 focus:outline-none focus:border-gold-400" />
+            <button type="button" onclick="removeExtraCoord(${idx})"
+              class="col-span-1 py-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-950/40 text-xs transition text-center">
+              ✕
+            </button>
+          </div>
+        `).join('');
+      }
+
+      window.updateExtraCoord = function (idx, field, val) {
+        if (!state.battle.extraCoords[idx]) return;
+        state.battle.extraCoords[idx][field] = val;
+        renderAllOutputs();
+        saveState();
+      };
+
+      window.removeExtraCoord = function (idx) {
+        state.battle.extraCoords.splice(idx, 1);
+        renderBattleExtraCoords();
+        renderAllOutputs();
+        saveState();
+      };
+
+      // ==================== TEXT GENERATION ENGINE ====================
+      function buildTitleLine(tplObj) {
+        const parts = [tplObj.date.trim(), tplObj.time.trim(), tplObj.titleSuffix.trim()].filter(Boolean);
+        return parts.join(' ');
+      }
+
+      function wrapHeader(text, isIngame) {
+        if (isIngame && state.ingameColorCode) {
+          return `{r}${text}{r}`;
+        }
+        return text;
+      }
+
+      function generateSiegeBody(isIngame) {
+        const s = state.siege;
+        const lines = [];
+
+        if (s.bountyEnabled && s.bountyText.trim()) {
+          const bText = sanitizeCoordsText(s.bountyText.trim());
+          lines.push(isIngame && state.ingameColorCode ? `{r}${bText}{r}` : bText);
+          lines.push('');
+        }
+
+        s.targets.forEach((t, idx) => {
+          const label = TARGET_LABELS[idx] || `目標${idx + 1}`;
+          const namePart = sanitizeCoordsText((t.name || '').trim());
+          const coordPart = formatTargetCoords(t.coords);
+          const headerTag = wrapHeader(`【${label}】`, isIngame);
+          const targetFull = [namePart, coordPart].filter(Boolean).join('');
+          lines.push(targetFull ? `${headerTag} ${targetFull}` : headerTag);
+          lines.push(`一宣集結：${(t.rally || '').trim()}`);
+          lines.push(`一宣攻城：${(t.attack || '').trim()}`);
+          lines.push(`一宣結束：${(t.end || '').trim()}`);
+          lines.push('');
+        });
+
+        const noteLines = (s.notes || '')
+          .split('\n')
+          .map(l => l.trim())
+          .filter(Boolean)
+          .map((l, i) => {
+            // Strip existing leading "1. " if user pasted numbered lines
+            const clean = l.replace(/^\d+[\.、\s]+/, '');
+            return `${i + 1}. ${sanitizeCoordsText(clean)}`;
+          });
+
+        if (noteLines.length > 0) {
+          lines.push(wrapHeader('【後勤與執行備註】', isIngame));
+          noteLines.forEach(nl => lines.push(nl));
+        }
+
+        if ((s.closing || '').trim()) {
+          lines.push('');
+          lines.push(sanitizeCoordsText(s.closing.trim()));
+        }
+
+        return lines.join('\n').trim();
+      }
+
+      function generateBattleBody(isIngame) {
+        const b = state.battle;
+        const lines = [];
+
+        // Section 1
+        lines.push(wrapHeader('【一、戰略方向與局勢】', isIngame));
+        lines.push(`1. 局勢分析：${sanitizeCoordsText((b.situation || '').trim())}`);
+        lines.push(`2. 階段規劃：${sanitizeCoordsText((b.plan || '').trim())}`);
+        lines.push('');
+
+        // Section 2
+        lines.push(wrapHeader('【二、即時戰術指令】', isIngame));
+        lines.push(`1. 基礎建設：${sanitizeCoordsText((b.infra || '').trim())}`);
+        lines.push(`2. 正面推進：${sanitizeCoordsText((b.push || '').trim())}`);
+        lines.push(`3. 職業特勤：${sanitizeCoordsText((b.special || '').trim())}`);
+        lines.push('');
+
+        // Section 3
+        lines.push(wrapHeader('【三、前線關鍵座標】', isIngame));
+        const bullet = isIngame ? '・' : '• ';
+        if ((b.mainPoint || '').trim()) lines.push(`${bullet}主接戰點：${sanitizeCoordsText(b.mainPoint.trim())}`);
+        if ((b.subPoint || '').trim()) lines.push(`${bullet}次接戰點：${sanitizeCoordsText(b.subPoint.trim())}`);
+        if ((b.relocate || '').trim()) lines.push(`${bullet}集體遷城：${sanitizeCoordsText(b.relocate.trim())}`);
+
+        (b.extraCoords || []).forEach(ec => {
+          const lbl = (ec.label || '').trim();
+          const val = sanitizeCoordsText((ec.value || '').trim());
+          if (lbl || val) {
+            lines.push(`${bullet}${lbl ? lbl + '：' : ''}${val}`);
+          }
+        });
+
+        // Section 4
+        if ((b.supplement || '').trim()) {
+          lines.push('');
+          lines.push(wrapHeader('【行動補充】', isIngame));
+          lines.push(sanitizeCoordsText(b.supplement.trim()));
+        }
+
+        return lines.join('\n').trim();
+      }
+
+      function getGeneratedOutputs() {
+        const isSiege = state.activeTemplate === 'siege';
+        const title = buildTitleLine(isSiege ? state.siege : state.battle);
+
+        // Discord Text
+        const discordBody = isSiege ? generateSiegeBody(false) : generateBattleBody(false);
+        let discordFull = '';
+        if (isSiege) {
+          const prefix = state.discordEveryone ? '@everyone ' : '';
+          discordFull = title ? `${prefix}${title}\n\n${discordBody}` : `${prefix.trim()}\n${discordBody}`.trim();
+        } else {
+          // Battle report in Discord: @everyone on top, optional title or directly into sections
+          const topLine = state.discordEveryone
+            ? (title ? `@everyone ${title}` : '@everyone')
+            : title;
+          discordFull = topLine ? `${topLine}\n${discordBody}` : discordBody;
+        }
+
+        // In-Game Text
+        const ingameBody = isSiege ? generateSiegeBody(true) : generateBattleBody(true);
+
+        return { title, discordFull, ingameBody };
+      }
+
+      // ==================== VISUAL PREVIEW RENDERING ====================
+      function renderDiscordHtml(text) {
+        let html = escapeHtml(text);
+        // Highlight @everyone
+        html = html.replace(
+          /@everyone/g,
+          '<span class="px-1 py-0.5 rounded bg-[#5865f2]/30 text-[#c9cdfb] font-medium">@everyone</span>'
+        );
+        return html;
+      }
+
+      function renderIngameHtml(text) {
+        let html = escapeHtml(text);
+        // Render {r}...{r} in game red
+        html = html.replace(/\{r\}([\s\S]*?)\{r\}/g, '<span class="text-[#ef4444] font-semibold">$1</span>');
+        // Render (X,Y) coordinates in green underlined link style
+        html = html.replace(/\((\d{1,4},\d{1,4})\)/g, '<span class="text-[#4ade80] underline decoration-[#4ade80]/80 cursor-pointer">($1)</span>');
+        return html;
+      }
+
+      function renderAllOutputs() {
+        const { title, discordFull, ingameBody } = getGeneratedOutputs();
+
+        // Discord Panel
+        document.getElementById('discordVisualPreview').innerHTML = renderDiscordHtml(discordFull);
+        document.getElementById('discordCharCount').textContent = `${discordFull.length} 字`;
+
+        // In-Game Title & Counter (14 char limit warning)
+        document.getElementById('ingameTitlePreview').value = title;
+        const titleCountEl = document.getElementById('ingameTitleCount');
+        titleCountEl.textContent = `${title.length} / 14 字${title.length > 14 ? ' (超出上限!)' : ''}`;
+        titleCountEl.className = title.length > 14
+          ? 'text-[11px] font-mono font-bold text-rose-400'
+          : 'text-[11px] font-mono text-emerald-400';
+
+        // In-Game Body & Counter (600 char limit warning)
+        const bodyCountEl = document.getElementById('ingameBodyCount');
+        bodyCountEl.textContent = `${ingameBody.length} / 600 字${ingameBody.length > 600 ? ' (超出上限!)' : ''}`;
+        bodyCountEl.className = ingameBody.length > 600
+          ? 'text-[11px] font-mono font-bold text-rose-400'
+          : 'text-[11px] font-mono text-emerald-400';
+
+        document.getElementById('ingameVisualPreview').innerHTML = renderIngameHtml(ingameBody);
+        document.getElementById('ingameRawPreview').value = ingameBody;
+      }
+
+      // ==================== UI SYNC & TAB SWITCHING ====================
+      function syncInputsFromState() {
+        // Global toggles
+        document.getElementById('toggleSanitizeCoords').checked = state.sanitizeCoords;
+        document.getElementById('discordEveryone').checked = state.discordEveryone;
+        document.getElementById('ingameColorCode').checked = state.ingameColorCode;
+
+        // Siege inputs
+        document.getElementById('siegeDate').value = state.siege.date;
+        document.getElementById('siegeTime').value = state.siege.time;
+        document.getElementById('siegeTitleSuffix').value = state.siege.titleSuffix;
+        document.getElementById('siegeBountyEnabled').checked = state.siege.bountyEnabled;
+        document.getElementById('siegeBountyText').value = state.siege.bountyText;
+        document.getElementById('siegeBountyWrap').classList.toggle('hidden', !state.siege.bountyEnabled);
+        document.getElementById('siegeNotes').value = state.siege.notes;
+        document.getElementById('siegeClosing').value = state.siege.closing;
+        renderSiegeTargets();
+
+        // Battle inputs
+        document.getElementById('battleDate').value = state.battle.date;
+        document.getElementById('battleTime').value = state.battle.time;
+        document.getElementById('battleTitleSuffix').value = state.battle.titleSuffix;
+        document.getElementById('battleSituation').value = state.battle.situation;
+        document.getElementById('battlePlan').value = state.battle.plan;
+        document.getElementById('battleInfra').value = state.battle.infra;
+        document.getElementById('battlePush').value = state.battle.push;
+        document.getElementById('battleSpecial').value = state.battle.special;
+        document.getElementById('battleMainPoint').value = state.battle.mainPoint;
+        document.getElementById('battleSubPoint').value = state.battle.subPoint;
+        document.getElementById('battleRelocate').value = state.battle.relocate;
+        document.getElementById('battleSupplement').value = state.battle.supplement;
+        renderBattleExtraCoords();
+
+        updateTabStyles();
+      }
+
+      function updateTabStyles() {
+        // Template Tabs
+        document.querySelectorAll('.template-tab').forEach(btn => {
+          const active = btn.dataset.template === state.activeTemplate;
+          btn.className = `template-tab flex-1 sm:flex-none px-4 sm:px-6 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 ${
+            active
+              ? 'bg-gradient-to-r from-gold-500 to-amber-500 text-obsidian-950 shadow-md shadow-amber-900/30'
+              : 'text-slate-400 hover:text-gold-300'
+          }`;
+        });
+        document.getElementById('formSiege').classList.toggle('hidden', state.activeTemplate !== 'siege');
+        document.getElementById('formBattle').classList.toggle('hidden', state.activeTemplate !== 'battle');
+
+        // Output Mode Tabs
+        document.querySelectorAll('.output-mode-tab').forEach(btn => {
+          const active = btn.dataset.mode === state.outputMode;
+          btn.className = `output-mode-tab py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 ${
+            active
+              ? (btn.dataset.mode === 'discord'
+                  ? 'bg-indigo-600 text-white shadow'
+                  : 'bg-gold-500 text-obsidian-950 shadow')
+              : 'text-slate-400 hover:text-slate-200'
+          }`;
+        });
+        document.getElementById('panelDiscord').classList.toggle('hidden', state.outputMode !== 'discord');
+        document.getElementById('panelIngame').classList.toggle('hidden', state.outputMode !== 'ingame');
+      }
+
+      // ==================== EVENT LISTENERS ====================
+      function bindInput(id, setter) {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => {
+          setter(el.type === 'checkbox' ? el.checked : el.value);
+          renderAllOutputs();
+          saveState();
+        });
+      }
+
+      // Template & Mode tabs
+      document.querySelectorAll('.template-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTemplate = btn.dataset.template;
+          updateTabStyles();
+          renderAllOutputs();
+          saveState();
+        });
+      });
+
+      document.querySelectorAll('.output-mode-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.outputMode = btn.dataset.mode;
+          updateTabStyles();
+          renderAllOutputs();
+          saveState();
+        });
+      });
+
+      // Global toggles
+      bindInput('toggleSanitizeCoords', v => { state.sanitizeCoords = v; });
+      bindInput('discordEveryone', v => { state.discordEveryone = v; });
+      bindInput('ingameColorCode', v => { state.ingameColorCode = v; });
+
+      // Siege bindings
+      bindInput('siegeDate', v => { state.siege.date = v; });
+      bindInput('siegeTime', v => { state.siege.time = v; });
+      bindInput('siegeTitleSuffix', v => { state.siege.titleSuffix = v; });
+      bindInput('siegeBountyEnabled', v => {
+        state.siege.bountyEnabled = v;
+        document.getElementById('siegeBountyWrap').classList.toggle('hidden', !v);
+      });
+      bindInput('siegeBountyText', v => { state.siege.bountyText = v; });
+      bindInput('siegeNotes', v => { state.siege.notes = v; });
+      bindInput('siegeClosing', v => { state.siege.closing = v; });
+
+      document.getElementById('btnAddTarget').addEventListener('click', () => {
+        if (state.siege.targets.length >= 5) return;
+        state.siege.targets.push({ name: '', coords: '', rally: '', attack: '', end: '' });
+        renderSiegeTargets();
+        renderAllOutputs();
+        saveState();
+      });
+
+      // Battle bindings
+      bindInput('battleDate', v => { state.battle.date = v; });
+      bindInput('battleTime', v => { state.battle.time = v; });
+      bindInput('battleTitleSuffix', v => { state.battle.titleSuffix = v; });
+      bindInput('battleSituation', v => { state.battle.situation = v; });
+      bindInput('battlePlan', v => { state.battle.plan = v; });
+      bindInput('battleInfra', v => { state.battle.infra = v; });
+      bindInput('battlePush', v => { state.battle.push = v; });
+      bindInput('battleSpecial', v => { state.battle.special = v; });
+      bindInput('battleMainPoint', v => { state.battle.mainPoint = v; });
+      bindInput('battleSubPoint', v => { state.battle.subPoint = v; });
+      bindInput('battleRelocate', v => { state.battle.relocate = v; });
+      bindInput('battleSupplement', v => { state.battle.supplement = v; });
+
+      document.getElementById('btnAddExtraCoord').addEventListener('click', () => {
+        state.battle.extraCoords.push({ label: '', value: '' });
+        renderBattleExtraCoords();
+        renderAllOutputs();
+        saveState();
+      });
+
+      // Toggle Raw In-Game Text
+      document.getElementById('btnToggleRaw').addEventListener('click', () => {
+        showRawIngame = !showRawIngame;
+        document.getElementById('ingameRawPreview').classList.toggle('hidden', !showRawIngame);
+        document.getElementById('btnToggleRaw').textContent = showRawIngame ? '隱藏原始色碼文字' : '顯示原始色碼文字';
+      });
+
+      // Copy Buttons
+      document.getElementById('btnCopyDiscord').addEventListener('click', () => {
+        const { discordFull } = getGeneratedOutputs();
+        copyToClipboard(discordFull, '已複製 Discord 公告！');
+      });
+
+      document.getElementById('btnCopyTitle').addEventListener('click', () => {
+        const { title } = getGeneratedOutputs();
+        copyToClipboard(title, '已複製遊戲內法令標題！');
+      });
+
+      document.getElementById('btnCopyIngameBody').addEventListener('click', () => {
+        const { ingameBody } = getGeneratedOutputs();
+        copyToClipboard(ingameBody, '已複製遊戲內法令內文！');
+      });
+
+      // Load Example & Reset
+      document.getElementById('btnLoadExample').addEventListener('click', () => {
+        if (state.activeTemplate === 'siege') {
+          state.siege = deepClone(EXAMPLE_STATE.siege);
+        } else {
+          state.battle = deepClone(EXAMPLE_STATE.battle);
+        }
+        syncInputsFromState();
+        renderAllOutputs();
+        saveState();
+        showToast('已載入流星街範例內容', '📋');
+      });
+
+      document.getElementById('btnResetForm').addEventListener('click', () => {
+        if (state.activeTemplate === 'siege') {
+          state.siege = deepClone(EMPTY_SIEGE);
+        } else {
+          state.battle = deepClone(EMPTY_BATTLE);
+        }
+        syncInputsFromState();
+        renderAllOutputs();
+        saveState();
+        showToast('已清空目前模板表單', '🗑️');
+      });
+
+      // ==================== INITIALIZE ====================
+      syncInputsFromState();
+      renderAllOutputs();
+    })();
+  </script>
+</body>
+</html>
