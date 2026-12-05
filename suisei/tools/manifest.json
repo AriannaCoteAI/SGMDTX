@@ -5,49 +5,15 @@
   "updatedAt": "2026-11-29 14:13",
   "tools": [
     {
-      "id": "gh-s7w4.html",
+      "id": "gh-s7-peijiang.html",
       "name": "S7 配將資料庫",
-      "filename": "s7w4.html",
-      "dbFilename": "data.js",
+      "filename": "s7-peijiang.html",
+      "dbFilename": "s7-peijiang.data.js",
       "category": "陣容配將",
       "version": "v1.3",
       "icon": "⚔️",
       "description": "請確認 index.html 與 data.js 放置於同一個資料夾內，然後重新整理頁面。",
       "updatedAt": "2026-11-29 14:13"
-    },
-    {
-      "id": "gh-s7.html",
-      "name": "S7 配將資料庫",
-      "filename": "s7.html",
-      "category": "陣容配將",
-      "version": "v1.0",
-      "icon": "⚔️",
-      "description": "請嘗試調整關鍵字或清除篩選條件。",
-      "updatedAt": "2026-11-25 07:25"
-    },
-    {
-      "id": "gh-code_artifact-(6).html",
-      "name": "同盟精鐵與攻城排程計算機",
-      "filename": "code_artifact-(6).html",
-      "category": "攻城同盟",
-      "version": "v1.3",
-      "icon": "⚔️",
-      "description": "輸入現有精鐵、產量與上限，即可即時推算滿倉倒數及各級城池最快開打時間；支援跳城、跨州加乘試算，並內建多城排程與一鍵複製攻城公告，助你精準控場、告別溢出！",
-      "author": "飛羽舞霜",
-      "alliance": "流星街專用",
-      "updatedAt": "2026-11-25 06:26"
-    },
-    {
-      "id": "gh-w4n.html",
-      "name": "W4 陳倉之圍 開荒攻略",
-      "filename": "w4n.html",
-      "category": "開荒計算",
-      "version": "v1.1",
-      "icon": "🧮",
-      "description": "",
-      "author": "飛羽舞霜",
-      "alliance": "流星街專用",
-      "updatedAt": "2026-11-22 09:48"
     }
   ]
 }
