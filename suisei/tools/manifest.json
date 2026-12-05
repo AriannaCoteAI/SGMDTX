@@ -2,8 +2,18 @@
   "platform": "三謀 AI 小工具管理平台",
   "exclusive": "流星街專用",
   "author": "飛羽舞霜",
-  "updatedAt": "2026-11-29 14:13",
+  "updatedAt": "2026-12-05",
   "tools": [
+    {
+      "id": "sanmou-mail-generator",
+      "name": "流星街盟信與戰報生成器",
+      "description": "專為《三國：謀定天下》流星街指揮官打造的盟信與 Discord 公告生成器，支援「是日攻城排程」與「即時戰局通報」雙模板，一鍵輸出遊戲內法令色碼與 Discord 格式。",
+      "category": "攻城同盟",
+      "emoji": "🏰",
+      "version": "v1.0",
+      "filename": "sanmou-mail-generator.html",
+      "updatedAt": "2026-12-05"
+    },
     {
       "id": "gh-s7-peijiang.html",
       "name": "S7 配將資料庫",
@@ -13,7 +23,9 @@
       "version": "v1.3",
       "icon": "⚔️",
       "description": "請確認 index.html 與 data.js 放置於同一個資料夾內，然後重新整理頁面。",
-      "updatedAt": "2026-11-29 14:13"
+      "updatedAt": "2026-11-29 14:13",
+      "emoji": "⚔️",
+      "dataFile": "s7-peijiang.data.js"
     }
   ]
 }
